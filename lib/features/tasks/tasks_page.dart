@@ -65,36 +65,55 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   Widget build(BuildContext context) {
     final now = ref.watch(clockProvider)();
     final data = ref.watch(taskListProvider);
+    final all = data.value?.tasks ?? const <Task>[];
+    final c = context.colors;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('TAREFAS'),
+      appBar: ScreenHeader(
+        title: 'Tarefas',
         actions: [
           PopupMenuButton<TaskGrouping>(
             tooltip: 'Agrupar',
-            icon: const Icon(Icons.sort),
             initialValue: _group,
             onSelected: (g) => setState(() => _group = g),
             itemBuilder: (_) => [for (final g in TaskGrouping.values) PopupMenuItem(value: g, child: Text(g.label))],
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: c.surfaceHigh, borderRadius: BorderRadius.circular(12)),
+                  child: Icon(Icons.sort, size: 20, color: c.text),
+                ),
+              ),
+            ),
           ),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: _SearchField(onTap: () => context.push('/busca')),
           ),
           SizedBox(
-            height: 56,
+            height: 52,
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 for (final f in TaskFilter.values)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: 6),
                     child: ChoiceChip(
-                      label: Text(f.label),
+                      showCheckmark: false,
+                      label: Text(
+                        f == TaskFilter.concluidas || data.value == null
+                            ? f.label
+                            : '${f.label} · ${filterTasks(all, f, now).length}',
+                        style: const TextStyle(fontFeatures: tabular),
+                      ),
                       selected: _filter == f,
                       onSelected: (_) => setState(() => _filter = f),
                     ),
@@ -135,12 +154,13 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         children: [
           for (final g in groups) ...[
-            if (g.$1.isNotEmpty) SectionTitle('${g.$1} (${g.$2.length})'),
-            for (final t in g.$2)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: TaskTile(key: ValueKey(t.id), task: t, progress: d.progressOf(t), swipeActions: t.isPending),
-              ),
+            if (g.$1.isNotEmpty) SectionTitle('${g.$1} (${g.$2.length})') else const SizedBox(height: 8),
+            TileGroup(
+              children: [
+                for (final t in g.$2)
+                  TaskTile(key: ValueKey(t.id), task: t, progress: d.progressOf(t), swipeActions: t.isPending),
+              ],
+            ),
           ],
         ],
       );
@@ -161,9 +181,28 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       },
       itemBuilder: (context, i) {
         final t = ordered[i];
-        return Padding(
+        final c = context.colors;
+        const r = Radius.circular(20);
+        final light = Theme.of(context).brightness == Brightness.light;
+        return Container(
           key: ValueKey(t.id),
-          padding: const EdgeInsets.only(bottom: 8),
+          margin: EdgeInsets.only(top: i == 0 ? 8 : 0),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.vertical(
+              top: i == 0 ? r : Radius.zero,
+              bottom: i == ordered.length - 1 ? r : Radius.zero,
+            ),
+            border: Border(
+              top: i == 0 && light ? BorderSide(color: c.border) : BorderSide.none,
+              left: light ? BorderSide(color: c.border) : BorderSide.none,
+              right: light ? BorderSide(color: c.border) : BorderSide.none,
+              bottom: i == ordered.length - 1
+                  ? (light ? BorderSide(color: c.border) : BorderSide.none)
+                  : BorderSide(color: c.border),
+            ),
+          ),
           child: TaskTile(
             task: t,
             progress: d.progressOf(t),
@@ -172,8 +211,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
               child: Semantics(
                 label: 'Arrastar para reordenar',
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Icon(Icons.drag_handle, color: context.colors.textSecondary),
+                  padding: const EdgeInsets.all(10),
+                  child: Icon(Icons.drag_indicator, size: 20, color: context.colors.textFaint),
                 ),
               ),
             ),
@@ -242,21 +281,17 @@ class _SearchField extends StatelessWidget {
       label: 'Buscar tarefas e eventos',
       excludeSemantics: true,
       child: Material(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(16),
+        color: c.surfaceHigh,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: c.border),
-            ),
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                Icon(Icons.search, color: c.textSecondary),
+                Icon(Icons.search, size: 20, color: c.textSecondary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

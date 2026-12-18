@@ -258,6 +258,7 @@ class _ChecklistEditorState extends ConsumerState<ChecklistEditor> {
       children: [
         SectionTitle(
           'Checklist',
+          padding: const EdgeInsets.only(bottom: 6),
           trailing: PopupMenuButton<String>(
             tooltip: 'Menu da checklist',
             onSelected: _menu,
@@ -362,17 +363,29 @@ class _ItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final label = '${item.text}${item.quantity == null ? '' : ', ${item.quantity}'}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.border)),
+      ),
       child: Material(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(14),
+        type: MaterialType.transparency,
         child: Row(
           children: [
             Semantics(
               checked: item.checked,
               label: label,
-              child: Checkbox(value: item.checked, onChanged: (_) => onToggle()),
+              child: InkResponse(
+                onTap: onToggle,
+                radius: 22,
+                child: SizedBox(
+                  width: 40,
+                  height: 48,
+                  child: Align(
+                    alignment: const Alignment(-0.6, 0),
+                    child: RoundCheck(checked: item.checked),
+                  ),
+                ),
+              ),
             ),
             Expanded(
               child: InkWell(
@@ -386,7 +399,7 @@ class _ItemRow extends StatelessWidget {
                       duration: shortAnimation,
                       style: TextStyle(
                         fontSize: 15,
-                        color: item.checked ? c.textSecondary : c.text,
+                        color: item.checked ? c.textFaint : c.text,
                         decoration: item.checked ? TextDecoration.lineThrough : TextDecoration.none,
                         fontFamily: bodyFont,
                       ),
@@ -409,7 +422,12 @@ class _ItemRow extends StatelessWidget {
                 index: index,
                 child: Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Icon(Icons.drag_handle, color: c.textSecondary, semanticLabel: 'Arrastar para reordenar'),
+                  child: Icon(
+                    Icons.drag_indicator,
+                    size: 20,
+                    color: c.textFaint,
+                    semanticLabel: 'Arrastar para reordenar',
+                  ),
                 ),
               ),
           ],

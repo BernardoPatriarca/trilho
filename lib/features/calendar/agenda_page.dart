@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart' hide isSameDay;
 
@@ -84,6 +85,22 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
 
   void _createAt(DateTime start) => context.push('/evento/novo', extra: start);
 
+  /// Subtítulo e título do cabeçalho de cada visão (ano + mês no Mês).
+  (String, String) _headerTexts() {
+    switch (_view) {
+      case AgendaView.mes:
+        return ('${_focused.year}', _capitalize(DateFormat('MMMM', 'pt_BR').format(_focused)));
+      case AgendaView.semana:
+        final mondayFirst = ref.read(configProvider).value?.mondayFirst ?? true;
+        final first = startOfWeek(_focused, mondayFirst: mondayFirst);
+        return ('${dayMonth(first)} – ${dayMonth(addDays(first, 6))}', 'Semana');
+      case AgendaView.dia:
+        return (longDate(_focused), 'Dia');
+      case AgendaView.lista:
+        return ('${dayMonthYear(_focused)} a ${dayMonthYear(addDays(_focused, 59))}', 'Lista');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cfg = ref.watch(configProvider).value;
@@ -91,25 +108,34 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
     final mondayFirst = cfg?.mondayFirst ?? true;
     final now = ref.watch(clockProvider)();
 
+    final (subtitle, title) = _headerTexts();
+    final (prevTip, nextTip) = switch (_view) {
+      AgendaView.mes => ('Mês anterior', 'Próximo mês'),
+      AgendaView.semana => ('Semana anterior', 'Próxima semana'),
+      AgendaView.dia => ('Dia anterior', 'Próximo dia'),
+      AgendaView.lista => ('Período anterior', 'Próximo período'),
+    };
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AGENDA'),
+      appBar: ScreenHeader(
+        title: title,
+        subtitle: subtitle,
         actions: [
-          TextButton(onPressed: _goToday, child: const Text('Hoje')),
-          IconButton(
+          TextButton(onPressed: _goToday, style: compactTextButton, child: const Text('Hoje')),
+          HeaderButton(
             tooltip: showTasks ? 'Esconder tarefas do calendário' : 'Mostrar tarefas no calendário',
-            isSelected: showTasks,
-            icon: const Icon(Icons.checklist_outlined),
-            selectedIcon: const Icon(Icons.checklist),
+            icon: showTasks ? Icons.checklist : Icons.checklist_outlined,
             onPressed: () => _toggleTasks(!showTasks),
           ),
+          HeaderButton(icon: Icons.chevron_left, tooltip: prevTip, onPressed: () => _shift(-1)),
+          HeaderButton(icon: Icons.chevron_right, tooltip: nextTip, onPressed: () => _shift(1)),
         ],
       ),
       body: Column(
         children: [
-          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 8), child: SearchLauncher()),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 8), child: SearchLauncher()),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<AgendaView>(
@@ -167,142 +193,152 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
     final dayEvents = dayItems.whereType<EventOccurrence>().toList();
     final dayTasks = dayItems.whereType<Task>().toList();
 
+    Widget cell(DateTime day, {bool outside = false, bool selected = false}) {
+      final today = isSameDay(day, now);
+      final Color? bg = today ? c.accent : (selected ? c.surfaceHigh : null);
+      final fg = today ? c.onAccent : (outside ? c.textFaint : c.text);
+      return Center(
+        child: Container(
+          width: 36,
+          height: 36,
+          margin: const EdgeInsets.only(bottom: 8),
+          alignment: Alignment.center,
+          decoration: bg == null ? null : BoxDecoration(color: bg, shape: BoxShape.circle),
+          child: Text(
+            '${day.day}',
+            style: numberStyle(context, 15, color: fg, weight: today || selected ? FontWeight.w700 : FontWeight.w500),
+          ),
+        ),
+      );
+    }
+
+    final counts = [
+      if (dayEvents.isNotEmpty) '${dayEvents.length} evento${dayEvents.length == 1 ? '' : 's'}',
+      if (dayTasks.isNotEmpty) '${dayTasks.length} tarefa${dayTasks.length == 1 ? '' : 's'}',
+    ].join(' · ');
+    final progress = ref.watch(taskListProvider).value;
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 96),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
-        legacy.Material(
-          type: legacy.MaterialType.transparency,
-          child: TableCalendar<Object>(
-            locale: 'pt_BR',
-            firstDay: DateTime(2000),
-            lastDay: DateTime(2100, 12, 31),
-            focusedDay: _focused,
-            currentDay: now,
-            selectedDayPredicate: (d) => isSameDay(d, _selected),
-            startingDayOfWeek: mondayFirst ? StartingDayOfWeek.monday : StartingDayOfWeek.sunday,
-            availableCalendarFormats: const {CalendarFormat.month: 'Mês'},
-            availableGestures: AvailableGestures.horizontalSwipe,
-            eventLoader: itemsOn,
-            rowHeight: 52,
-            daysOfWeekHeight: 24,
-            headerStyle: HeaderStyle(
-              formatButtonVisible: false,
-              titleCentered: true,
-              titleTextFormatter: (d, locale) {
-                final s = longMonthYear(d);
-                return s[0].toUpperCase() + s.substring(1);
-              },
-              titleTextStyle: Theme.of(context).textTheme.titleLarge!,
-              leftChevronIcon: Icon(Icons.chevron_left, color: c.text, semanticLabel: 'Mês anterior'),
-              rightChevronIcon: Icon(Icons.chevron_right, color: c.text, semanticLabel: 'Próximo mês'),
-            ),
-            daysOfWeekStyle: DaysOfWeekStyle(
-              weekdayStyle: TextStyle(fontFamily: bodyFont, fontSize: 12, color: c.textSecondary),
-              weekendStyle: TextStyle(fontFamily: bodyFont, fontSize: 12, color: c.textSecondary),
-              dowTextFormatter: (d, _) => weekdayShort[d.weekday],
-            ),
-            calendarStyle: CalendarStyle(
-              outsideDaysVisible: true,
-              defaultTextStyle: TextStyle(fontFamily: bodyFont, color: c.text, fontFeatures: tabular),
-              weekendTextStyle: TextStyle(fontFamily: bodyFont, color: c.text, fontFeatures: tabular),
-              outsideTextStyle: TextStyle(
-                fontFamily: bodyFont,
-                color: c.textSecondary.withValues(alpha: 0.5),
-                fontFeatures: tabular,
-              ),
-              todayDecoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: c.accent, width: 2),
-              ),
-              todayTextStyle: TextStyle(
-                fontFamily: bodyFont,
-                color: c.text,
-                fontWeight: FontWeight.w700,
-                fontFeatures: tabular,
-              ),
-              selectedDecoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
-              selectedTextStyle: TextStyle(
-                fontFamily: bodyFont,
-                color: c.onAccent,
-                fontWeight: FontWeight.w700,
-                fontFeatures: tabular,
-              ),
-              markersMaxCount: 4,
-            ),
-            calendarBuilders: CalendarBuilders<Object>(
-              markerBuilder: (context, day, items) {
-                if (items.isEmpty) return null;
-                final colors = <Color>[
-                  for (final i in items.take(4))
-                    i is EventOccurrence ? hexColor(cats[i.categoryId]?.color, c.accent) : c.textSecondary,
-                ];
-                return Positioned(
-                  bottom: 4,
-                  child: Semantics(
-                    label: '${items.length} ite${items.length == 1 ? 'm' : 'ns'}',
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final (k, col) in colors.indexed)
-                          Container(
-                            width: 6,
-                            height: 6,
-                            margin: const EdgeInsets.symmetric(horizontal: 1),
-                            decoration: BoxDecoration(
-                              color: items[k] is Task ? Colors.transparent : col,
-                              border: items[k] is Task ? Border.all(color: col, width: 1.5) : null,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                      ],
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
+            child: legacy.Material(
+              type: legacy.MaterialType.transparency,
+              child: TableCalendar<Object>(
+                locale: 'pt_BR',
+                firstDay: DateTime(2000),
+                lastDay: DateTime(2100, 12, 31),
+                focusedDay: _focused,
+                currentDay: now,
+                headerVisible: false,
+                selectedDayPredicate: (d) => isSameDay(d, _selected),
+                startingDayOfWeek: mondayFirst ? StartingDayOfWeek.monday : StartingDayOfWeek.sunday,
+                availableCalendarFormats: const {CalendarFormat.month: 'Mês'},
+                availableGestures: AvailableGestures.horizontalSwipe,
+                eventLoader: itemsOn,
+                rowHeight: 50,
+                daysOfWeekHeight: 26,
+                daysOfWeekStyle: DaysOfWeekStyle(
+                  weekdayStyle: TextStyle(fontFamily: bodyFont, fontSize: 12, color: c.textFaint),
+                  weekendStyle: TextStyle(fontFamily: bodyFont, fontSize: 12, color: c.textFaint),
+                  dowTextFormatter: (d, _) => weekdayShort[d.weekday][0].toUpperCase(),
+                ),
+                calendarStyle: const CalendarStyle(outsideDaysVisible: true, markersMaxCount: 3),
+                calendarBuilders: CalendarBuilders<Object>(
+                  defaultBuilder: (context, day, _) => cell(day),
+                  outsideBuilder: (context, day, _) => cell(day, outside: true),
+                  todayBuilder: (context, day, _) => cell(day),
+                  selectedBuilder: (context, day, _) => cell(day, selected: true),
+                  dowBuilder: (context, day) => Semantics(
+                    label: weekdayLong[day.weekday],
+                    excludeSemantics: true,
+                    child: Center(
+                      child: Text(
+                        weekdayShort[day.weekday][0].toUpperCase(),
+                        style: TextStyle(fontFamily: bodyFont, fontSize: 12, color: c.textFaint),
+                      ),
                     ),
                   ),
-                );
-              },
+                  markerBuilder: (context, day, items) {
+                    if (items.isEmpty) return null;
+                    Color colorOf(Object i) {
+                      final id = i is EventOccurrence ? i.categoryId : (i as Task).categoryId;
+                      return hexColor(cats[id]?.color, c.textFaint);
+                    }
+
+                    return Positioned(
+                      bottom: 5,
+                      child: Semantics(
+                        label: '${items.length} ite${items.length == 1 ? 'm' : 'ns'}',
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final i in items.take(3))
+                              Container(
+                                width: 4,
+                                height: 4,
+                                margin: const EdgeInsets.symmetric(horizontal: 1),
+                                decoration: BoxDecoration(color: colorOf(i), shape: BoxShape.circle),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                onDaySelected: (sel, foc) => setState(() {
+                  _selected = dateOnly(sel);
+                  _focused = dateOnly(foc);
+                }),
+                onPageChanged: (foc) => setState(() => _focused = dateOnly(foc)),
+              ),
             ),
-            onDaySelected: (sel, foc) => setState(() {
-              _selected = dateOnly(sel);
-              _focused = dateOnly(foc);
-            }),
-            onPageChanged: (foc) => setState(() => _focused = dateOnly(foc)),
           ),
         ),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: SectionTitle(_capitalize(longDate(_selected).toLowerCase())),
-        ),
+        const SizedBox(height: 12),
         if (dayEvents.isEmpty && dayTasks.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: AppCard(
-              onTap: () => _createAt(atMinutes(_selected, 9 * 60)),
-              child: Row(
-                children: [
-                  Icon(Icons.event_available_outlined, color: c.textSecondary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Nada neste dia. Toque para criar um evento.',
-                      style: TextStyle(color: c.textSecondary),
+          AppCard(
+            onTap: () => _createAt(atMinutes(_selected, 9 * 60)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_dayTitle(_selected), style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 16.5)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(Icons.event_available_outlined, size: 20, color: c.textFaint),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Nada neste dia. Toque para criar um evento.',
+                        style: TextStyle(color: c.textSecondary),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
-          ),
-        for (final e in dayEvents) Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 8), child: EventTile(e)),
-        for (final t in dayTasks)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: TaskTile(
-              task: t,
-              progress: ref.watch(taskListProvider).value?.progressOf(t) ?? ChecklistProgress.empty,
+          )
+        else
+          TileGroup(
+            title: _dayTitle(_selected),
+            trailing: Text(
+              counts,
+              style: TextStyle(fontSize: 12.5, color: c.textSecondary, fontFeatures: tabular),
             ),
+            children: [
+              for (final e in dayEvents) EventTile(e),
+              for (final t in dayTasks) TaskTile(task: t, progress: progress?.progressOf(t) ?? ChecklistProgress.empty),
+            ],
           ),
       ],
     );
   }
+
+  /// "Terça, 17" (cabeçalho do cartão do dia).
+  String _dayTitle(DateTime d) => '${_capitalize(weekdayLong[d.weekday])}, ${d.day}';
 
   // ----------------------------------------------------------- semana/dia
 
@@ -314,9 +350,6 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
     final tasks = showTasks
         ? _tasksIn(ref.watch(taskListProvider).value?.tasks ?? const [], days.first, days.last)
         : const <Task>[];
-    final title = week
-        ? '${dayMonth(days.first)} – ${dayMonth(days.last)}'
-        : _capitalize(longDate(_focused).toLowerCase());
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {
@@ -326,29 +359,12 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
       },
       child: Column(
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: week ? 'Semana anterior' : 'Dia anterior',
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () => _shift(-1),
-              ),
-              Expanded(
-                child: Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-              ),
-              IconButton(
-                tooltip: week ? 'Próxima semana' : 'Próximo dia',
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () => _shift(1),
-              ),
-            ],
-          ),
           if (!week)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 'Toque e segure num horário vazio para criar um evento.',
-                style: TextStyle(fontSize: 12, color: c.textSecondary),
+                style: TextStyle(fontSize: 12, color: c.textFaint),
               ),
             ),
           Expanded(
@@ -406,19 +422,15 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
             children: [
-              Text(
-                '${dayMonthYear(from)} a ${dayMonthYear(to)}',
-                style: TextStyle(color: context.colors.textSecondary, fontSize: 12),
-              ),
               for (final d in days) ...[
-                SectionTitle(_capitalize(relativeDay(d, now) == 'hoje' ? 'Hoje · ${longDate(d)}' : longDate(d))),
-                for (final e in occ.where((e) => e.occursOn(d)))
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: EventTile(e)),
-                for (final t in tasks.where((t) => isSameDay(t.dueDate!, d)))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TaskTile(task: t, progress: data?.progressOf(t) ?? ChecklistProgress.empty, showDue: false),
-                  ),
+                SectionTitle(relativeDay(d, now) == 'hoje' ? 'Hoje · ${longDate(d)}' : longDate(d)),
+                TileGroup(
+                  children: [
+                    for (final e in occ.where((e) => e.occursOn(d))) EventTile(e),
+                    for (final t in tasks.where((t) => isSameDay(t.dueDate!, d)))
+                      TaskTile(task: t, progress: data?.progressOf(t) ?? ChecklistProgress.empty, showDue: false),
+                  ],
+                ),
               ],
             ],
           ),

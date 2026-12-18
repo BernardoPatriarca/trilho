@@ -7,7 +7,7 @@ import 'helpers.dart';
 void main() {
   testWidgets('abre na aba Hoje com a data por extenso', (tester) async {
     await pumpApp(tester, await openWidgetDb());
-    expect(find.text('HOJE'), findsOneWidget);
+    expect(pageTitle('Hoje'), findsOneWidget);
     expect(find.text('Terça-feira, 17 de novembro'), findsOneWidget);
   });
 
@@ -15,16 +15,20 @@ void main() {
     await pumpApp(tester, await openWidgetDb());
     final fab = find.byKey(const Key('quickAddFab'));
 
-    for (final (tab, title) in const [('Agenda', 'AGENDA'), ('Tarefas', 'TAREFAS'), ('Estatísticas', 'ESTATÍSTICAS')]) {
-      await tester.tap(find.text(tab));
+    for (final (tab, title) in const [
+      ('Agenda', 'Novembro'),
+      ('Tarefas', 'Tarefas'),
+      ('Estatísticas', 'Estatísticas'),
+    ]) {
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
       await settle(tester);
-      expect(find.text(title), findsOneWidget);
+      expect(pageTitle(title), findsOneWidget);
       expect(fab, findsOneWidget);
     }
 
     await tester.tap(find.text('Mais'));
     await settle(tester);
-    expect(find.text('MAIS'), findsOneWidget);
+    expect(pageTitle('Mais'), findsOneWidget);
     expect(fab, findsNothing);
   });
 
@@ -32,7 +36,7 @@ void main() {
     await pumpApp(tester, await openWidgetDb());
     await tester.tap(find.byKey(const Key('quickAddFab')));
     await settle(tester);
-    expect(find.text('ADIÇÃO RÁPIDA'), findsOneWidget);
+    expect(find.text('Adição rápida'), findsOneWidget);
     expect(find.byKey(const Key('quickAddField')), findsOneWidget);
     expect(find.text('Tarefa'), findsOneWidget);
     expect(find.text('Evento'), findsOneWidget);
@@ -48,7 +52,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Claro'));
     await settle(tester);
-    final context = tester.element(find.text('PREFERÊNCIAS'));
+    final context = tester.element(pageTitle('Preferências'));
     expect(Theme.of(context).brightness, Brightness.light);
     expect(context.colors.background, TrilhoColors.light.background);
   });

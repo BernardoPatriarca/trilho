@@ -57,18 +57,14 @@ class FieldButton extends StatelessWidget {
       label: '$label: $value',
       excludeSemantics: true,
       child: Material(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(16),
+        color: c.surfaceHigh,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 56),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: c.border),
-            ),
             child: Row(
               children: [
                 if (icon != null) ...[Icon(icon, size: 20, color: c.textSecondary), const SizedBox(width: 10)],
@@ -181,14 +177,16 @@ class CategoryPicker extends ConsumerWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        ChoiceChip(label: const Text('Nenhuma'), selected: value == null, onSelected: (_) => onChanged(null)),
+        ChoiceChip(
+          showCheckmark: false,
+          label: const Text('Nenhuma'),
+          selected: value == null,
+          onSelected: (_) => onChanged(null),
+        ),
         for (final c in visible)
           ChoiceChip(
-            avatar: Icon(
-              categoryIcon(c.icon),
-              size: 18,
-              color: value == c.id ? context.colors.onAccent : hexColor(c.color),
-            ),
+            showCheckmark: false,
+            avatar: Icon(categoryIcon(c.icon), size: 18, color: hexColor(c.color)),
             label: Text(c.name),
             selected: value == c.id,
             onSelected: (_) => onChanged(c.id),
@@ -380,7 +378,7 @@ class _RecurrenceEditorState extends State<RecurrenceEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('REPETIR', style: Theme.of(context).textTheme.titleLarge),
+            Text('Repetir', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               describeRecurrence(_rule, s),

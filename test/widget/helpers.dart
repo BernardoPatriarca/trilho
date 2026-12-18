@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:trilho/app/app.dart';
 import 'package:trilho/core/db/database.dart';
@@ -56,3 +57,10 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await settle(tester, 6);
 }
+
+/// Título da tela (na AppBar ou no cabeçalho próprio das abas), em caixa
+/// normal desde o redesign.
+Finder pageTitle(String text) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is AppBar || w.runtimeType.toString() == 'ScreenHeader'),
+  matching: find.text(text),
+);

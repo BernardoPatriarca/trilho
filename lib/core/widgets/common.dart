@@ -4,36 +4,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../domain/models.dart';
-import '../../domain/priority.dart';
 import '../../domain/text.dart';
 import '../utils/icons.dart';
 
-/// Título de seção em Oswald caixa-alta.
+/// Rótulo de seção dentro das listas: pequeno, em caixa alta e espaçado
+/// (o único lugar do app com caixa alta).
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.trailing});
+  const SectionTitle(this.text, {super.key, this.trailing, this.padding = const EdgeInsets.fromLTRB(4, 20, 4, 8)});
   final String text;
   final Widget? trailing;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+      padding: padding,
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                text.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: headingFont,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.2,
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            ),
+            child: Semantics(header: true, child: Text(text.toUpperCase(), style: sectionLabelStyle(context))),
           ),
           if (trailing != null)
             Flexible(
@@ -45,7 +34,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// Cartão padrão (superfície com borda e cantos de 20 px).
+/// Cartão padrão: superfície chapada, cantos de 20 px (borda só no claro).
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.color});
 
@@ -67,7 +56,8 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Estado vazio amigável: ícone, título e uma dica do que fazer.
+/// Estado vazio discreto: ícone fino apagado, uma frase e, se houver, uma
+/// dica do que fazer.
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.icon, required this.title, this.message, this.action});
 
@@ -85,15 +75,19 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: c.accent),
-            const SizedBox(height: 16),
-            Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+            Icon(icon, size: 40, color: c.textFaint, weight: 300),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: c.textSecondary),
+            ),
             if (message != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: c.textSecondary, height: 1.4),
+                style: TextStyle(fontSize: 13.5, color: c.textFaint, height: 1.4),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 20), action!],
@@ -104,43 +98,8 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Selo de prioridade: cor + rótulo ("P1 · Urgente"), nunca só a cor.
-class PriorityBadge extends StatelessWidget {
-  const PriorityBadge(this.priority, {super.key, this.compact = false});
-  final Priority priority;
-
-  /// Só "P1" (a cor continua acompanhada do código).
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = priorityColor(priority);
-    final label = compact ? priority.code : '${priority.code} · ${priority.label}';
-    return Semantics(
-      label: 'Prioridade ${priority.label}',
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color.withValues(alpha: 0.6)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: context.colors.text,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            fontFeatures: tabular,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Selo de categoria: bolinha colorida + ícone + nome (nunca só a cor).
+/// Etiqueta de categoria: bolinha colorida + nome sobre `surfaceHigh`
+/// (nunca só a cor). `dense` é a versão da linha de meta dos itens.
 class CategoryBadge extends StatelessWidget {
   const CategoryBadge(this.category, {super.key, this.dense = false});
   final Category category;
@@ -148,20 +107,29 @@ class CategoryBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final color = hexColor(category.color);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(categoryIcon(category.icon), size: dense ? 14 : 16, color: color),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            category.name,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: dense ? 12 : 13, color: context.colors.textSecondary),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: dense ? 1.5 : 3),
+      decoration: BoxDecoration(color: c.surfaceHigh, borderRadius: BorderRadius.circular(7)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: dense ? 6 : 7,
+            height: dense ? 6 : 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-        ),
-      ],
+          SizedBox(width: dense ? 5 : 6),
+          Flexible(
+            child: Text(
+              category.name,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: dense ? 12 : 13, fontWeight: FontWeight.w500, color: c.textSecondary),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -174,9 +142,9 @@ class CategoryStripe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 4,
+    width: 3,
     height: height,
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(1.5)),
   );
 }
 
@@ -210,12 +178,12 @@ class ProgressRing extends StatelessWidget {
                   value: v,
                   strokeWidth: 6,
                   strokeCap: StrokeCap.round,
-                  backgroundColor: c.surfaceHigh,
+                  backgroundColor: c.surfaceHighest,
                   color: c.accent,
                 ),
               ),
             ),
-            if (label != null) Text(label!, style: numberStyle(context, size * 0.26)),
+            if (label != null) Text(label!, style: numberStyle(context, size * 0.25)),
           ],
         ),
       ),
@@ -244,7 +212,7 @@ class HighlightText extends StatelessWidget {
       spans.add(
         TextSpan(
           text: text.substring(s, e),
-          style: TextStyle(backgroundColor: c.accent.withValues(alpha: 0.35), fontWeight: FontWeight.w700),
+          style: TextStyle(backgroundColor: c.accentSoft, color: c.accent, fontWeight: FontWeight.w700),
         ),
       );
       i = e;
@@ -304,7 +272,7 @@ Future<bool> confirm(
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
         FilledButton(
           style: destructive
-              ? FilledButton.styleFrom(backgroundColor: ctx.colors.error, foregroundColor: Colors.white)
+              ? FilledButton.styleFrom(backgroundColor: ctx.colors.error, foregroundColor: ctx.colors.onAccent)
               : null,
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(confirmLabel),
@@ -373,6 +341,256 @@ class AsyncView<T> extends StatelessWidget {
       error: (e, _) => EmptyState(icon: Icons.error_outline, title: 'Algo deu errado', message: '$e'),
       skipLoadingOnReload: true,
       skipLoadingOnRefresh: true,
+    );
+  }
+}
+
+/// Tom dos chips de estado.
+enum StatusTone { error, warning, accent, info, neutral }
+
+/// Chip de estado ("1 atrasada", contagens): fundo suave com texto na cor
+/// forte. O texto diz o estado; a cor só reforça.
+class StatusChip extends StatelessWidget {
+  const StatusChip(this.label, {super.key, this.tone = StatusTone.neutral, this.icon});
+  final String label;
+  final StatusTone tone;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (bg, fg) = switch (tone) {
+      StatusTone.error => (c.errorSoft, c.error),
+      StatusTone.warning => (c.warningSoft, c.warning),
+      StatusTone.accent => (c.accentSoft, c.accent),
+      StatusTone.info => (c.infoSoft, c.info),
+      StatusTone.neutral => (c.surfaceHigh, c.textSecondary),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
+          Flexible(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg, fontFeatures: tabular),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Botão quadrado de 40 px (raio 12, fundo `surfaceHigh`) das ações do
+/// cabeçalho. A área de toque continua com 48 px.
+class HeaderButton extends StatelessWidget {
+  const HeaderButton({super.key, required this.icon, required this.tooltip, required this.onPressed});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        excludeSemantics: true,
+        child: InkResponse(
+          onTap: onPressed,
+          radius: 24,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: c.surfaceHigh, borderRadius: BorderRadius.circular(12)),
+                child: Icon(icon, size: 20, color: onPressed == null ? c.textFaint : c.text),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cabeçalho das telas principais: subtítulo pequeno opcional em cima (data,
+/// ano) e título 30/600; ações à direita em [HeaderButton]s.
+class ScreenHeader extends StatelessWidget implements PreferredSizeWidget {
+  const ScreenHeader({super.key, required this.title, this.subtitle, this.actions = const [], this.leading});
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final Widget? leading;
+
+  @override
+  Size get preferredSize => Size.fromHeight(subtitle == null ? 68 : 84);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final titleStyle = Theme.of(context).appBarTheme.titleTextStyle;
+    return Material(
+      color: c.background,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: preferredSize.height,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 12, 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                ?leading,
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13, color: c.textSecondary),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+                      ),
+                    ],
+                  ),
+                ),
+                ...actions,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Grupo de itens dentro de um cartão, separados por divisor de 1 px.
+/// Cabeçalho opcional (título + ação/chip à direita).
+class TileGroup extends StatelessWidget {
+  const TileGroup({
+    super.key,
+    required this.children,
+    this.title,
+    this.trailing,
+    this.padding = const EdgeInsets.fromLTRB(16, 6, 16, 6),
+    this.dividerIndent = 0,
+  });
+  final List<Widget> children;
+  final String? title;
+  final Widget? trailing;
+  final EdgeInsets padding;
+  final double dividerIndent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(title!, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 16.5)),
+                      ),
+                    ),
+                    if (trailing != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Align(alignment: Alignment.centerRight, child: trailing),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            for (final (i, child) in children.indexed) ...[if (i > 0) Divider(height: 1, indent: dividerIndent), child],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão de texto compacto dos cabeçalhos de cartão ("Ver dia", "Mostrar").
+final ButtonStyle compactTextButton = TextButton.styleFrom(
+  minimumSize: const Size(48, 40),
+  padding: const EdgeInsets.symmetric(horizontal: 8),
+  textStyle: const TextStyle(fontFamily: bodyFont, fontSize: 13, fontWeight: FontWeight.w600),
+);
+
+/// Seção de formulário: cartão com rótulo de seção pequeno e os campos.
+class FormSection extends StatelessWidget {
+  const FormSection({super.key, this.title, this.trailing, required this.children});
+  final String? title;
+  final Widget? trailing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, title == null ? 12 : 6, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                SectionTitle(title!, trailing: trailing, padding: const EdgeInsets.fromLTRB(0, 10, 0, 10)),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Caixa de marcar do Trilho (tarefas e itens de checklist): 22 px, raio 7,
+/// borda de 2 px; marcada = verde com ✓.
+class RoundCheck extends StatelessWidget {
+  const RoundCheck({super.key, required this.checked, this.borderColor, this.size = 22});
+  final bool checked;
+  final Color? borderColor;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: shortAnimation,
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 7 / 22),
+        color: checked ? c.accent : Colors.transparent,
+        border: Border.all(color: checked ? c.accent : (borderColor ?? c.borderStrong), width: 2),
+      ),
+      child: checked ? Icon(Icons.check_rounded, size: size * 16 / 22, color: c.onAccent) : null,
     );
   }
 }

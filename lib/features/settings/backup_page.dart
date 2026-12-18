@@ -107,7 +107,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
     final cfg = ref.watch(configProvider).value;
     final last = cfg?.lastBackup;
     return Scaffold(
-      appBar: AppBar(title: const Text('BACKUP E EXPORTAÇÃO')),
+      appBar: AppBar(title: const Text('Backup e exportação')),
       body: AbsorbPointer(
         absorbing: _busy,
         child: ListView(

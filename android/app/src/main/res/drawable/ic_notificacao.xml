@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícone da notificação (branco, a cor vem do sistema): dois trilhos em
-     perspectiva com um check. -->
+<!-- Ícone da notificação (branco, a cor vem do sistema): o símbolo do Trilho,
+     um "T" cuja haste desce e vira um ✓ (design/logo/trilho-simbolo-mono.svg). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="64"
+    android:viewportHeight="64">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M9.2,2L7.4,2L3,22L5.2,22ZM14.8,2L16.6,2L21,22L18.8,22Z" />
+        android:pathData="M17.75,13L46.25,13A4.75,4.75 0,0 1,51 17.75A4.75,4.75 0,0 1,46.25 22.5L17.75,22.5A4.75,4.75 0,0 1,13 17.75A4.75,4.75 0,0 1,17.75 13Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M6.6,17.5L17.4,17.5L17.8,19.2L6.2,19.2ZM7.6,12.6L16.4,12.6L16.7,14.1L7.3,14.1ZM8.4,8.2L15.6,8.2L15.9,9.5L8.1,9.5Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30,28.5L30,48.5L43.5,38" />
 </vector>

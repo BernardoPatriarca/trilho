@@ -3,7 +3,7 @@ description: "Trilho: agenda, calendário e tarefas em um só lugar, 100% offlin
 publish_to: 'none'
 
 # versionName+versionCode do APK. Suba os dois a cada APK novo.
-version: 1.0.1+2
+version: 1.1.0+3
 
 environment:
   sdk: ^3.14.0
@@ -55,30 +55,25 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  assets:
-    - assets/branding/icon.png
-
   # Fontes empacotadas: o app não tem internet (sem google_fonts em runtime).
   fonts:
-    - family: Oswald
+    - family: SpaceGrotesk
       fonts:
-        - asset: assets/fonts/Oswald-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Oswald-Medium.ttf
+        - asset: assets/fonts/SpaceGrotesk-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Oswald-SemiBold.ttf
+        - asset: assets/fonts/SpaceGrotesk-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Oswald-Bold.ttf
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
           weight: 700
-    - family: Rubik
+    - family: InstrumentSans
       fonts:
-        - asset: assets/fonts/Rubik-Regular.ttf
+        - asset: assets/fonts/InstrumentSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Rubik-Medium.ttf
+        - asset: assets/fonts/InstrumentSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Rubik-SemiBold.ttf
+        - asset: assets/fonts/InstrumentSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Rubik-Bold.ttf
+        - asset: assets/fonts/InstrumentSans-Bold.ttf
           weight: 700
 
 # Ícone do app (gerado com: dart run flutter_launcher_icons).
@@ -87,17 +82,17 @@ flutter_launcher_icons:
   ios: false
   image_path: assets/branding/icon.png
   min_sdk_android: 26
-  adaptive_icon_background: "#12161C"
+  adaptive_icon_background: "#0F1211"
   adaptive_icon_foreground: assets/branding/icon_foreground.png
   adaptive_icon_monochrome: assets/branding/icon_monochrome.png
 
 # Splash nativo (gerado com: dart run flutter_native_splash:create).
 flutter_native_splash:
-  color: "#12161C"
+  color: "#0F1211"
   image: assets/branding/splash.png
   android_12:
-    color: "#12161C"
+    color: "#0F1211"
     image: assets/branding/splash_android12.png
-    icon_background_color: "#12161C"
+    icon_background_color: "#0F1211"
   ios: false
   web: false

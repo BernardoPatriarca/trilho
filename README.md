@@ -8,6 +8,26 @@ prazo, prioridade e checklist, lembretes confiáveis e um resumo do dia às 7h.
   de internet no APK de release.
 - Os dados só saem do celular pelo backup JSON (ou `.ics`) que você exporta.
 
+## Identidade visual: "sinal verde" (1.1.0)
+
+O símbolo é um "T" cuja haste desce e vira um ✓: o trilho que leva a tarefa
+até o fim. Verde é ação, seleção e "feito"; coral é atraso e prioridade 1,
+âmbar a prioridade 2, azul a 3.
+
+- **Temas**: escuro (padrão; fundo noite `#0F1211`, verde `#7FD89B`) e claro
+  (papel `#F4F2EC`, verde `#1F7A4A`), mais o automático. Cores chapadas, sem
+  degradê; cards sem borda no escuro e com borda de 1 px no claro.
+- **Fontes** (empacotadas, OFL): **Space Grotesk** 500–700 para títulos,
+  horários, datas e números (algarismos tabulares) e **Instrument Sans**
+  400–700 para o resto. Títulos em caixa normal; caixa alta só nos rótulos
+  pequenos de seção das listas.
+- **Tokens**: `lib/app/trilho_colors.dart` (cópia de
+  `design/tokens/trilho_colors.dart`) com as paletas escura e clara, as cores
+  de prioridade e as 10 cores de categoria. O pacote completo (logo, ícones,
+  mockups) está em [`design/`](design/README.md).
+- O símbolo nas telas (PIN, onboarding, Sobre) é desenhado em código
+  (`core/widgets/brand.dart`), sem pacote de SVG.
+
 ## Comandos
 
 ```bash
@@ -23,9 +43,22 @@ Cada push para o GitHub roda `.github/workflows/apk.yml`: analisa, testa,
 gera os APKs, confere que não há permissão `INTERNET` e publica uma
 pré-release com os arquivos. Chave, build e instalação: [LEIAME-RELEASE.md](LEIAME-RELEASE.md).
 
+Ícone e splash saem de `assets/branding/` (mesmos arquivos de
+`design/app-icon/`), com fundo `#0F1211` no `pubspec.yaml`:
+
 ```bash
-dart run flutter_launcher_icons          # regerar ícone
-dart run flutter_native_splash:create    # regerar splash
+dart run flutter_launcher_icons          # regerar ícone (adaptativo + temático)
+dart run flutter_native_splash:create    # regerar splash (inclui Android 12+)
+```
+
+O ícone das notificações é o vetor `android/app/src/main/res/drawable/ic_notificacao.xml`
+(o mesmo símbolo, em branco).
+
+Capturas das telas nos dois temas (não rodam no CI):
+
+```bash
+flutter test test/screens --dart-define=SCREENSHOTS=true --dart-define=TEMA=escuro --dart-define=OUT=build/screens/escuro
+flutter test test/screens --dart-define=SCREENSHOTS=true --dart-define=TEMA=claro --dart-define=OUT=build/screens/claro
 ```
 
 ## Estrutura
@@ -63,10 +96,14 @@ sozinhas) e reagenda as notificações.
 - **Flutter 3.50 / Material**: o app importa `package:material_ui/material_ui.dart`
   (o Material saiu do SDK nessa versão), como o Fôlego.
 - **Tema**: as cores ficam em `TrilhoColors` (`ThemeExtension`), lidas com
-  `context.colors`, para as telas funcionarem no claro e no escuro. O texto
-  sobre o azul-lavanda é sempre escuro. No claro, erro/aviso/sucesso e links
-  usam tons mais escuros para manter o contraste.
-- **Prioridade** nunca aparece só pela cor: `PriorityBadge` mostra `P1 · Urgente`.
+  `context.colors`, para as telas funcionarem no claro e no escuro. Os
+  valores vêm dos tokens (`trilho_colors.dart`); no claro, verde, coral,
+  âmbar e azul usam tons mais escuros para manter o contraste.
+- **Prioridade**: a caixa de concluir tem a cor da prioridade (coral, âmbar,
+  azul; sem prioridade = borda neutra). O nome (`P1 · Urgente`) aparece no
+  detalhe da tarefa e no rótulo de acessibilidade do item.
+- **Cores de categoria**: a migration v2 troca só as 7 cores antigas do seed
+  pelas novas (por cor, não por nome: cor escolhida à mão fica).
 - **Android**: `minSdk 26`, retrato, desugaring ligado (exigido pelas
   notificações), `allowBackup=false` e assinatura de release lida de
   `android/key.properties`; sem esse arquivo, usa a chave de **teste**
@@ -79,7 +116,7 @@ sozinhas) e reagenda as notificações.
 - **Semana e Dia**: grade de horários própria (`features/calendar/time_grid.dart`)
   em vez de pacote: sobreposição lado a lado, faixa de dia inteiro, tarefas
   com hora como marcadores, linha da hora atual e toque longo para criar.
-- **Schema v1**: igual à especificação, mais `tarefa.ordem` (ordem manual),
+- **Schema v1** (v2 só muda cores de categoria): igual à especificação, mais `tarefa.ordem` (ordem manual),
   `notificacao_agendada.titulo`/`assinatura` (diagnóstico e reagendar só o
   que mudou) e os tipos `backup`/`teste` em `notificacao_agendada.tipo`.
 - **Recorrência de tarefa**: cada instância tem a sua cópia da regra; a

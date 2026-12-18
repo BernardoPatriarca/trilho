@@ -28,11 +28,11 @@ class _StatsPageState extends ConsumerState<StatsPage> {
   Widget build(BuildContext context) {
     final stats = ref.watch(statsProvider(_period));
     return Scaffold(
-      appBar: AppBar(title: const Text('ESTATÍSTICAS')),
+      appBar: const ScreenHeader(title: 'Estatísticas'),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<StatsPeriod>(
@@ -67,21 +67,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
-        _ReviewCard(review: s.review, cats: cats),
-        const SectionTitle('Concluídas'),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                comparisonText(s.total, s.previousTotal, _period),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(height: 180, child: _BarChart(stats: s)),
-            ],
-          ),
-        ),
+        _TotalCard(stats: s, period: _period),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -124,6 +110,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
         ),
         const SizedBox(height: 12),
         _Metric(
+          wide: true,
           label: 'Tempo médio entre criar e concluir',
           value: s.avgLeadTime == null ? '—' : formatDuration(s.avgLeadTime!),
           detail: s.avgLeadTime == null ? 'Sem conclusões no período' : 'nas tarefas concluídas no período',
@@ -146,6 +133,8 @@ class _StatsPageState extends ConsumerState<StatsPage> {
         ],
         const SectionTitle('Quando você mais produz'),
         AppCard(child: _Heatmap(heat: s.heatmap)),
+        const SectionTitle('Revisão da semana'),
+        _ReviewCard(review: s.review, cats: cats),
         const SizedBox(height: 8),
         Text(
           'Período: ${dayMonthYear(s.from)} a ${dayMonthYear(s.to)}',
@@ -157,10 +146,13 @@ class _StatsPageState extends ConsumerState<StatsPage> {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value, required this.detail});
+  const _Metric({required this.label, required this.value, required this.detail, this.wide = false});
   final String label;
   final String value;
   final String detail;
+
+  /// Ocupa a linha toda (o rótulo cabe sem cortar).
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -173,12 +165,15 @@ class _Metric extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              label.toUpperCase(),
-              style: TextStyle(fontFamily: headingFont, fontSize: 13, letterSpacing: 1, color: c.textSecondary),
+              label,
+              maxLines: wide ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.textSecondary),
             ),
             const SizedBox(height: 6),
             Text(value, style: numberStyle(context, 30)),
-            Text(detail, style: TextStyle(fontSize: 12, color: c.textSecondary)),
+            const SizedBox(height: 2),
+            Text(detail, style: TextStyle(fontSize: 12, color: c.textFaint)),
           ],
         ),
       ),
@@ -197,9 +192,10 @@ class _ReviewCard extends StatelessWidget {
     final top = review.topCategoryId == null ? null : cats[review.topCategoryId];
     Widget cell(String n, String l) => Expanded(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(n, style: numberStyle(context, 26, color: c.onAccent)),
-          Text(l, style: TextStyle(fontSize: 12, color: c.onAccent)),
+          Text(n, style: numberStyle(context, 26)),
+          Text(l, style: TextStyle(fontSize: 12, color: c.textSecondary)),
         ],
       ),
     );
@@ -209,15 +205,9 @@ class _ReviewCard extends StatelessWidget {
           '${top == null ? '' : ', categoria mais ativa ${top.name}'}',
       excludeSemantics: true,
       child: AppCard(
-        color: c.accent,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'REVISÃO DA SEMANA',
-              style: TextStyle(fontFamily: headingFont, fontSize: 15, letterSpacing: 1.2, color: c.onAccent),
-            ),
-            const SizedBox(height: 12),
             Row(
               children: [
                 cell('${review.completed}', 'concluídas'),
@@ -225,15 +215,102 @@ class _ReviewCard extends StatelessWidget {
                 cell('${review.postponed}', 'adiadas'),
               ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              top == null
-                  ? 'Nenhuma categoria se destacou nos últimos 7 dias.'
-                  : 'Categoria mais ativa: ${top.name} (${review.topCategoryCount})',
-              style: TextStyle(color: c.onAccent),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (top != null) ...[
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(color: hexColor(top.color), shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    top == null
+                        ? 'Nenhuma categoria se destacou nos últimos 7 dias.'
+                        : 'Categoria mais ativa: ${top.name} (${review.topCategoryCount})',
+                    style: TextStyle(fontSize: 13.5, color: c.textSecondary),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Cartão principal: total grande, variação e o gráfico de barras.
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({required this.stats, required this.period});
+  final ProductivityStats stats;
+  final StatsPeriod period;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final s = stats;
+    final diff = s.previousTotal == null ? 0 : s.total - s.previousTotal!;
+    final (arrow, arrowColor) = diff > 0
+        ? ('▲', c.accent)
+        : diff < 0
+        ? ('▼', c.textSecondary)
+        : ('', c.textSecondary);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Tarefas concluídas',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.textSecondary),
+          ),
+          const SizedBox(height: 4),
+          Semantics(
+            label: '${s.total} ${s.total == 1 ? 'tarefa concluída' : 'tarefas concluídas'}',
+            excludeSemantics: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text('${s.total}', style: numberStyle(context, 44)),
+                const SizedBox(width: 6),
+                Text(
+                  s.total == 1 ? 'tarefa' : 'tarefas',
+                  style: TextStyle(
+                    fontFamily: headingFont,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text.rich(
+            TextSpan(
+              children: [
+                if (arrow.isNotEmpty)
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Icon(
+                      diff > 0 ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                      size: 20,
+                      color: arrowColor,
+                      semanticLabel: diff > 0 ? 'subiu' : 'caiu',
+                    ),
+                  ),
+                TextSpan(text: comparisonText(s.total, s.previousTotal, period)),
+              ],
+            ),
+            style: TextStyle(fontSize: 13, color: c.textSecondary, fontFeatures: tabular),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(height: 150, child: _BarChart(stats: s)),
+        ],
       ),
     );
   }
@@ -266,15 +343,11 @@ class _BarChart extends StatelessWidget {
       child: BarChart(
         BarChartData(
           maxY: (maxY == 0 ? 1 : maxY) * 1.2,
-          gridData: FlGridData(
-            drawVerticalLine: false,
-            horizontalInterval: maxY <= 5 ? 1 : (maxY / 4).ceilToDouble(),
-            getDrawingHorizontalLine: (_) => FlLine(color: c.border, strokeWidth: 1),
-          ),
+          gridData: const FlGridData(show: false),
           borderData: FlBorderData(show: false),
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => c.surfaceHigh,
+              getTooltipColor: (_) => c.surfaceHighest,
               getTooltipItem: (g, _, rod, _) => BarTooltipItem(
                 '${label(data[g.x].day)}\n${rod.toY.toInt()}',
                 TextStyle(color: c.text, fontWeight: FontWeight.w600),
@@ -284,20 +357,7 @@ class _BarChart extends StatelessWidget {
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
             rightTitles: const AxisTitles(),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 28,
-                interval: maxY <= 5 ? 1 : (maxY / 4).ceilToDouble(),
-                // Só valores inteiros (o topo do eixo é maxY × 1,2).
-                getTitlesWidget: (v, meta) => v != v.roundToDouble() || v > maxY
-                    ? const SizedBox.shrink()
-                    : SideTitleWidget(
-                        meta: meta,
-                        child: Text(v.toInt().toString(), style: TextStyle(fontSize: 10, color: c.textSecondary)),
-                      ),
-              ),
-            ),
+            leftTitles: const AxisTitles(),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -309,7 +369,7 @@ class _BarChart extends StatelessWidget {
                   }
                   return SideTitleWidget(
                     meta: meta,
-                    child: Text(label(data[i].day), style: TextStyle(fontSize: 10, color: c.textSecondary)),
+                    child: Text(label(data[i].day), style: TextStyle(fontSize: 10.5, color: c.textFaint)),
                   );
                 },
               ),
@@ -322,13 +382,17 @@ class _BarChart extends StatelessWidget {
                 barRods: [
                   BarChartRodData(
                     toY: d.count.toDouble(),
-                    color: c.accent,
+                    // O período atual (última barra) em verde cheio; os
+                    // anteriores em verde suave sobre surfaceHigh.
+                    color: i == data.length - 1
+                        ? c.accent
+                        : Color.alphaBlend(c.accent.withValues(alpha: 0.28), c.surfaceHigh),
                     width: data.length <= 7
-                        ? 18
+                        ? 26
                         : data.length <= 31
                         ? 6
                         : 3,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(data.length <= 7 ? 6 : 2),
                   ),
                 ],
               ),
@@ -384,7 +448,7 @@ class _CategoryBars extends StatelessWidget {
                           value: e.value / max,
                           minHeight: 8,
                           color: color,
-                          backgroundColor: c.surfaceHigh,
+                          backgroundColor: c.surfaceHighest,
                         ),
                       ),
                     ],
@@ -420,6 +484,13 @@ class _Heatmap extends StatelessWidget {
         }
       }
     }
+    // 4 tons de verde (mais forte = mais conclusões) e surfaceHigh no zero.
+    Color tone(int v) {
+      if (v == 0 || max == 0) return c.surfaceHigh;
+      final level = (v / max * 4).ceil().clamp(1, 4);
+      return Color.alphaBlend(c.accent.withValues(alpha: const [0.3, 0.5, 0.75, 1.0][level - 1]), c.surface);
+    }
+
     final summary = max == 0
         ? 'Sem conclusões no período.'
         : 'Pico: ${weekdayLong[bestDay + 1]}, das ${bestBand * 3}h às ${bestBand * 3 + 3}h';
@@ -435,7 +506,7 @@ class _Heatmap extends StatelessWidget {
               for (var b = 0; b < 8; b++)
                 Expanded(
                   child: Center(
-                    child: Text('${b * 3}h', style: TextStyle(fontSize: 10, color: c.textSecondary)),
+                    child: Text('${b * 3}h', style: TextStyle(fontSize: 10, color: c.textFaint)),
                   ),
                 ),
             ],
@@ -448,26 +519,14 @@ class _Heatmap extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 34,
-                    child: Text(weekdayShort[d + 1], style: TextStyle(fontSize: 11, color: c.textSecondary)),
+                    child: Text(weekdayShort[d + 1], style: TextStyle(fontSize: 11, color: c.textFaint)),
                   ),
                   for (var b = 0; b < 8; b++)
                     Expanded(
                       child: Container(
                         height: 22,
                         margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(5),
-                          color: grid[d][b] == 0
-                              ? c.surfaceHigh
-                              : c.accent.withValues(alpha: 0.25 + 0.75 * grid[d][b] / max),
-                        ),
-                        alignment: Alignment.center,
-                        child: grid[d][b] == 0
-                            ? null
-                            : Text(
-                                '${grid[d][b]}',
-                                style: TextStyle(fontSize: 10, color: c.onAccent, fontFeatures: tabular),
-                              ),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), color: tone(grid[d][b])),
                       ),
                     ),
                 ],

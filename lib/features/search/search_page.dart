@@ -200,27 +200,24 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             ),
           if (!_loading && _results != null && _results!.tasks.isNotEmpty) ...[
             SectionTitle('Tarefas (${_results!.tasks.length})'),
-            for (final t in _results!.tasks)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: TaskTile(
-                  task: t,
-                  highlight: _c.text,
-                  progress: ref.watch(taskListProvider).value?.progressOf(t) ?? ChecklistProgress.empty,
-                ),
-              ),
+            TileGroup(
+              children: [
+                for (final t in _results!.tasks)
+                  TaskTile(
+                    task: t,
+                    highlight: _c.text,
+                    progress: ref.watch(taskListProvider).value?.progressOf(t) ?? ChecklistProgress.empty,
+                  ),
+              ],
+            ),
           ],
           if (!_loading && _results != null && _results!.events.isNotEmpty) ...[
             SectionTitle('Eventos (${_results!.events.length})'),
-            for (final e in _results!.events)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: EventTile(e, showDate: true, highlight: _c.text),
-              ),
+            TileGroup(children: [for (final e in _results!.events) EventTile(e, showDate: true, highlight: _c.text)]),
           ],
           if (_results != null && _c.text.trim().isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 12),
               child: Text(
                 'A busca ignora acentos e maiúsculas.',
                 style: TextStyle(fontSize: 12, color: c.textSecondary),
@@ -256,7 +253,7 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('FILTROS', style: Theme.of(context).textTheme.titleLarge),
+            Text('Filtros', style: Theme.of(context).textTheme.titleLarge),
             const SectionTitle('Tipo'),
             Wrap(
               spacing: 8,
@@ -352,7 +349,7 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
               children: [
                 for (final p in Priority.values)
                   FilterChip(
-                    avatar: CircleAvatar(radius: 6, backgroundColor: priorityColor(p)),
+                    avatar: CircleAvatar(radius: 6, backgroundColor: context.priority(p)),
                     label: Text('${p.code} ${p.label}'),
                     selected: _c.priorities.contains(p.value),
                     onSelected: (_) => setState(() => _c = _c.copyWith(priorities: _toggle(_c.priorities, p.value))),

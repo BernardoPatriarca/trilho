@@ -92,7 +92,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     final error = ref.watch(lastSyncErrorProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('NOTIFICAÇÕES')),
+      appBar: AppBar(title: const Text('Notificações')),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
@@ -311,7 +311,7 @@ class SummarySettingsPage extends ConsumerWidget {
     final c = context.colors;
     final cfg = ref.watch(configProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('RESUMO DIÁRIO')),
+      appBar: AppBar(title: const Text('Resumo diário')),
       body: AsyncView(
         cfg,
         builder: (cfg) {

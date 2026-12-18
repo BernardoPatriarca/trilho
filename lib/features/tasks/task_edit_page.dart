@@ -236,7 +236,7 @@ class _TaskEditPageState extends ConsumerState<TaskEditPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isNew ? 'NOVA TAREFA' : 'TAREFA'),
+          title: Text(_isNew ? 'Nova tarefa' : 'Tarefa'),
           actions: [
             if (!_isNew)
               PopupMenuButton<String>(
@@ -253,166 +253,194 @@ class _TaskEditPageState extends ConsumerState<TaskEditPage> {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
           children: [
-            TextField(
-              key: const Key('taskTitle'),
-              controller: _title,
-              autofocus: _isNew && _title.text.isEmpty,
-              textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-              decoration: const InputDecoration(labelText: 'Título'),
-              onChanged: (_) => _touch(() {}),
+            FormSection(
+              children: [
+                TextField(
+                  key: const Key('taskTitle'),
+                  controller: _title,
+                  autofocus: _isNew && _title.text.isEmpty,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  decoration: const InputDecoration(labelText: 'Título'),
+                  onChanged: (_) => _touch(() {}),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _desc,
+                  minLines: 2,
+                  maxLines: 8,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Descrição', alignLabelWithHint: true),
+                  onChanged: (_) => _touch(() {}),
+                ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.error_outline, color: c.error, size: 18),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(_error!, style: TextStyle(color: c.error)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _desc,
-              minLines: 2,
-              maxLines: 8,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Descrição', alignLabelWithHint: true),
-              onChanged: (_) => _touch(() {}),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Row(
+            FormSection(
+              title: 'Prazo',
+              children: [
+                Row(
                   children: [
-                    Icon(Icons.error_outline, color: c.error, size: 18),
-                    const SizedBox(width: 6),
                     Expanded(
-                      child: Text(_error!, style: TextStyle(color: c.error)),
+                      child: FieldButton(
+                        label: 'Data',
+                        icon: Icons.event_outlined,
+                        value: _date == null ? 'Sem prazo' : dayMonthYear(_date!),
+                        onTap: () async {
+                          final d = await pickDate(context, _date);
+                          if (d != null) _touch(() => _date = d);
+                        },
+                        onClear: _date == null
+                            ? null
+                            : () => _touch(() {
+                                _date = null;
+                                _minutes = null;
+                                _rule = null;
+                              }),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FieldButton(
+                        label: 'Hora',
+                        icon: Icons.schedule,
+                        value: _minutes == null ? 'Sem hora' : minutesToHm(_minutes!),
+                        onTap: () async {
+                          if (_date == null) {
+                            setState(() => _error = 'A hora do prazo precisa de uma data.');
+                            return;
+                          }
+                          final m = await pickTime(context, _minutes);
+                          if (m != null) _touch(() => _minutes = m);
+                        },
+                        onClear: _minutes == null ? null : () => _touch(() => _minutes = null),
+                      ),
                     ),
                   ],
                 ),
-              ),
-            const SectionTitle('Prazo'),
-            Row(
-              children: [
-                Expanded(
-                  child: FieldButton(
-                    label: 'Data',
-                    icon: Icons.event_outlined,
-                    value: _date == null ? 'Sem prazo' : dayMonthYear(_date!),
-                    onTap: () async {
-                      final d = await pickDate(context, _date);
-                      if (d != null) _touch(() => _date = d);
-                    },
-                    onClear: _date == null
-                        ? null
-                        : () => _touch(() {
-                            _date = null;
-                            _minutes = null;
-                            _rule = null;
-                          }),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FieldButton(
-                    label: 'Hora',
-                    icon: Icons.schedule,
-                    value: _minutes == null ? 'Sem hora' : minutesToHm(_minutes!),
-                    onTap: () async {
-                      if (_date == null) {
-                        setState(() => _error = 'A hora do prazo precisa de uma data.');
-                        return;
-                      }
-                      final m = await pickTime(context, _minutes);
-                      if (m != null) _touch(() => _minutes = m);
-                    },
-                    onClear: _minutes == null ? null : () => _touch(() => _minutes = null),
-                  ),
+                const SizedBox(height: 8),
+                RecurrenceField(
+                  rule: _rule,
+                  start: _date,
+                  enabled: _date != null,
+                  onChanged: (r) => _touch(() => _rule = r),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            RecurrenceField(
-              rule: _rule,
-              start: _date,
-              enabled: _date != null,
-              onChanged: (r) => _touch(() => _rule = r),
-            ),
-            const SectionTitle('Prioridade'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            FormSection(
+              title: 'Prioridade',
               children: [
-                for (final p in Priority.values)
-                  ChoiceChip(
-                    avatar: CircleAvatar(backgroundColor: priorityColor(p), radius: 6),
-                    label: Text('${p.code} ${p.label}'),
-                    selected: _priority == p.value,
-                    onSelected: (_) => _touch(() => _priority = p.value),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final p in Priority.values)
+                      ChoiceChip(
+                        avatar: CircleAvatar(backgroundColor: context.priority(p), radius: 6),
+                        label: Text('${p.code} ${p.label}'),
+                        selected: _priority == p.value,
+                        onSelected: (_) => _touch(() => _priority = p.value),
+                      ),
+                  ],
+                ),
               ],
             ),
-            const SectionTitle('Categoria'),
-            CategoryPicker(value: _categoryId, onChanged: (id) => _touch(() => _categoryId = id)),
-            const SectionTitle('Tags'),
-            TagsField(tags: _tags, onChanged: (t) => _touch(() => _tags = t)),
-            const SectionTitle('Lembretes'),
-            if (_date == null)
-              Text(
-                'Defina um prazo para receber lembretes relativos.',
-                style: TextStyle(color: c.textSecondary, fontSize: 13),
-              ),
-            RemindersEditor(
-              reminders: _reminders,
-              relativeTo: 'antes do prazo',
-              onChanged: (r) => _touch(() {
-                _reminders = r;
-                _remindersTouched = true;
-              }),
+            FormSection(
+              title: 'Categoria',
+              children: [CategoryPicker(value: _categoryId, onChanged: (id) => _touch(() => _categoryId = id))],
             ),
-            if (_isNew && !_remindersTouched && _date != null && _reminders.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  _minutes == null ? 'Padrão: lembrete às 9h do dia do prazo.' : 'Padrão: lembrete na hora do prazo.',
-                  style: TextStyle(fontSize: 12, color: c.textSecondary),
-                ),
-              ),
-            const SizedBox(height: 8),
-            const SectionTitle('Duração'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            FormSection(
+              title: 'Tags',
+              children: [TagsField(tags: _tags, onChanged: (t) => _touch(() => _tags = t))],
+            ),
+            FormSection(
+              title: 'Lembretes',
               children: [
-                ChoiceChip(
-                  label: const Text('Sem'),
-                  selected: _estimate == null,
-                  onSelected: (_) => _touch(() => _estimate = null),
-                ),
-                for (final m in {15, 30, 45, 60, 90, 120, 180, ?_estimate})
-                  ChoiceChip(
-                    label: Text(durationLabel(m)),
-                    selected: _estimate == m,
-                    onSelected: (_) => _touch(() => _estimate = m),
+                if (_date == null)
+                  Text(
+                    'Defina um prazo para receber lembretes relativos.',
+                    style: TextStyle(color: c.textSecondary, fontSize: 13),
                   ),
+                RemindersEditor(
+                  reminders: _reminders,
+                  relativeTo: 'antes do prazo',
+                  onChanged: (r) => _touch(() {
+                    _reminders = r;
+                    _remindersTouched = true;
+                  }),
+                ),
+                if (_isNew && !_remindersTouched && _date != null && _reminders.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      _minutes == null
+                          ? 'Padrão: lembrete às 9h do dia do prazo.'
+                          : 'Padrão: lembrete na hora do prazo.',
+                      style: TextStyle(fontSize: 12, color: c.textSecondary),
+                    ),
+                  ),
+                const SizedBox(height: 8),
               ],
             ),
-            if (_estimate != null && _minutes != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  'Das ${minutesToHm(_minutes!)} às ${minutesToHm((_minutes! + _estimate!) % (24 * 60))}',
-                  style: TextStyle(fontSize: 12, color: c.textSecondary),
+            FormSection(
+              title: 'Duração',
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('Sem'),
+                      selected: _estimate == null,
+                      onSelected: (_) => _touch(() => _estimate = null),
+                    ),
+                    for (final m in {15, 30, 45, 60, 90, 120, 180, ?_estimate})
+                      ChoiceChip(
+                        label: Text(durationLabel(m)),
+                        selected: _estimate == m,
+                        onSelected: (_) => _touch(() => _estimate = m),
+                      ),
+                  ],
                 ),
-              ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Fixar em Hoje'),
-              subtitle: const Text('Aparece na tela Hoje sem mudar o prazo'),
-              value: _pinned,
-              onChanged: (v) => _touch(() => _pinned = v),
+                if (_estimate != null && _minutes != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Das ${minutesToHm(_minutes!)} às ${minutesToHm((_minutes! + _estimate!) % (24 * 60))}',
+                      style: TextStyle(fontSize: 12, color: c.textSecondary),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Fixar em Hoje'),
+                  subtitle: const Text('Aparece na tela Hoje sem mudar o prazo'),
+                  value: _pinned,
+                  onChanged: (v) => _touch(() => _pinned = v),
+                ),
+              ],
             ),
-            ChecklistEditor(items: _items, onChanged: () => setState(() => _dirty = true), onToggle: _onToggle),
+            FormSection(
+              children: [
+                ChecklistEditor(items: _items, onChanged: () => setState(() => _dirty = true), onToggle: _onToggle),
+              ],
+            ),
             if (o != null && o.id != null) ...[
-              const SizedBox(height: 24),
-              const Divider(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               DefaultTextStyle(
                 style: TextStyle(fontFamily: bodyFont, fontSize: 12, color: c.textSecondary, fontFeatures: tabular),
                 child: Column(
