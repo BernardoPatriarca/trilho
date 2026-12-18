@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../domain/models.dart';
-import '../../domain/priority.dart';
 import '../../domain/text.dart';
 import '../utils/icons.dart';
 
@@ -93,36 +92,6 @@ class EmptyState extends StatelessWidget {
             ],
             if (action != null) ...[const SizedBox(height: 20), action!],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Selo de prioridade: cor + rótulo ("P1 · Urgente"), nunca só a cor.
-class PriorityBadge extends StatelessWidget {
-  const PriorityBadge(this.priority, {super.key, this.compact = false});
-  final Priority priority;
-
-  /// Só "P1" (a cor continua acompanhada do código).
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.priority(priority);
-    final label = compact ? priority.code : '${priority.code} · ${priority.label}';
-    return Semantics(
-      label: 'Prioridade ${priority.label}',
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(color.withValues(alpha: 0.16), context.colors.surface),
-          borderRadius: BorderRadius.circular(7),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600, fontFeatures: tabular),
         ),
       ),
     );
