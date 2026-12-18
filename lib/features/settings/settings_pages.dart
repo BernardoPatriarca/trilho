@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/brand.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../domain/dates.dart';
@@ -187,7 +188,7 @@ class _PinPadState extends State<PinPad> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.lock_outline, size: 40, color: c.accent),
+              const TrilhoSymbol(size: 56, semanticLabel: 'Trilho'),
               const SizedBox(height: 12),
               Text(widget.title, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
               if (widget.subtitle != null)
@@ -404,9 +405,7 @@ class AboutPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          Center(
-            child: Image.asset('assets/branding/icon.png', width: 96, height: 96, semanticLabel: 'Ícone do Trilho'),
-          ),
+          Center(child: TrilhoAppIcon(size: 96)),
           const SizedBox(height: 12),
           Center(child: Text('TRILHO', style: Theme.of(context).textTheme.headlineMedium)),
           Center(
@@ -424,7 +423,7 @@ class AboutPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Fontes Oswald e Rubik (SIL Open Font License).',
+            'Fontes Space Grotesk e Instrument Sans (SIL Open Font License).',
             style: TextStyle(fontSize: 12, color: c.textSecondary),
           ),
           if (kDebugMode) ...[

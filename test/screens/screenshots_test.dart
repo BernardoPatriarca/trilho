@@ -19,8 +19,8 @@ const _enabled = bool.fromEnvironment('SCREENSHOTS');
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [
-    ('Oswald', ['Regular', 'Medium', 'SemiBold', 'Bold']),
-    ('Rubik', ['Regular', 'Medium', 'SemiBold', 'Bold']),
+    ('SpaceGrotesk', ['Medium', 'SemiBold', 'Bold']),
+    ('InstrumentSans', ['Regular', 'Medium', 'SemiBold', 'Bold']),
   ]) {
     final loader = FontLoader(family);
     for (final f in files) {

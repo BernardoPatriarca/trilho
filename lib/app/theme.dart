@@ -127,8 +127,8 @@ Color priorityColor(Priority p) => switch (p) {
   Priority.p4 => const Color(0xFF8A94A3),
 };
 
-const headingFont = 'Oswald';
-const bodyFont = 'Rubik';
+const headingFont = 'SpaceGrotesk';
+const bodyFont = 'InstrumentSans';
 const tabular = [FontFeature.tabularFigures()];
 
 /// Duração padrão das animações (a especificação pede até 250 ms).

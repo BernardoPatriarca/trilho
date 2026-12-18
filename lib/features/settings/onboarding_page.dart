@@ -9,6 +9,7 @@ import '../../app/theme.dart';
 import '../../core/data_providers.dart';
 import '../../core/providers.dart';
 import '../../core/utils/icons.dart';
+import '../../core/widgets/brand.dart';
 import '../../core/widgets/form_fields.dart';
 import '../../domain/dates.dart';
 import 'config_repository.dart';
@@ -63,6 +64,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
     final steps = <_Step>[
       const _Step(
+        brand: true,
         icon: Icons.alt_route,
         title: 'Bem-vindo ao Trilho',
         text:
@@ -206,13 +208,24 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 }
 
 class _Step {
-  const _Step({required this.icon, required this.title, required this.text, this.action, this.onAction, this.extra});
+  const _Step({
+    required this.icon,
+    required this.title,
+    required this.text,
+    this.action,
+    this.onAction,
+    this.extra,
+    this.brand = false,
+  });
   final IconData icon;
   final String title;
   final String text;
   final String? action;
   final Future<void> Function()? onAction;
   final Widget? extra;
+
+  /// Mostra o símbolo do Trilho no lugar do ícone (boas-vindas).
+  final bool brand;
 }
 
 class _StepView extends StatelessWidget {
@@ -228,7 +241,7 @@ class _StepView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 24),
-          Icon(step.icon, size: 64, color: c.accent),
+          if (step.brand) const TrilhoSymbol(size: 72) else Icon(step.icon, size: 64, color: c.accent),
           const SizedBox(height: 24),
           Text(step.title.toUpperCase(), style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 12),
