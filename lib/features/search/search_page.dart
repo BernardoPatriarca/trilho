@@ -256,7 +256,7 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('FILTROS', style: Theme.of(context).textTheme.titleLarge),
+            Text('Filtros', style: Theme.of(context).textTheme.titleLarge),
             const SectionTitle('Tipo'),
             Wrap(
               spacing: 8,
@@ -352,7 +352,7 @@ class _FiltersSheetState extends ConsumerState<FiltersSheet> {
               children: [
                 for (final p in Priority.values)
                   FilterChip(
-                    avatar: CircleAvatar(radius: 6, backgroundColor: priorityColor(p)),
+                    avatar: CircleAvatar(radius: 6, backgroundColor: context.priority(p)),
                     label: Text('${p.code} ${p.label}'),
                     selected: _c.priorities.contains(p.value),
                     onSelected: (_) => setState(() => _c = _c.copyWith(priorities: _toggle(_c.priorities, p.value))),

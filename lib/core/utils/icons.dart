@@ -39,23 +39,22 @@ const categoryIcons = <String, IconData>{
 
 IconData categoryIcon(String? name) => categoryIcons[name] ?? Icons.label_outline;
 
-/// Paleta para escolher a cor da categoria (legível nos dois temas).
+/// Paleta para escolher a cor da categoria (a mesma de
+/// `PaletaTrilho.categorias`; legível nos dois temas).
 const categoryPalette = [
-  '#5B8DEF',
-  '#A97CF8',
-  '#E0A43A',
-  '#3FB8A9',
-  '#F0637A',
-  '#4CB86A',
-  '#F08A3C',
-  '#4DA3FF',
-  '#D96BC9',
-  '#8A94A3',
-  '#C9A227',
-  '#6FA8A0',
+  '#7FD89B',
+  '#8DB4F0',
+  '#F2B65A',
+  '#E79AC0',
+  '#B7A3EE',
+  '#6FCBD1',
+  '#E8906B',
+  '#C9D36A',
+  '#B4A18A',
+  '#9AA59E',
 ];
 
-Color hexColor(String? hex, [Color fallback = const Color(0xFF8A94A3)]) {
+Color hexColor(String? hex, [Color fallback = const Color(0xFF9AA59E)]) {
   if (hex == null) return fallback;
   final h = hex.replaceFirst('#', '');
   final v = int.tryParse(h.length == 6 ? 'FF$h' : h, radix: 16);

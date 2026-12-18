@@ -33,7 +33,7 @@ class CategoriesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cats = ref.watch(categoriesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('CATEGORIAS')),
+      appBar: AppBar(title: const Text('Categorias')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(context, ref),
         icon: const Icon(Icons.add),
@@ -140,7 +140,7 @@ class _CategoryFormState extends State<_CategoryForm> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              widget.initial == null ? 'NOVA CATEGORIA' : 'EDITAR CATEGORIA',
+              widget.initial == null ? 'Nova categoria' : 'Editar categoria',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
@@ -171,7 +171,8 @@ class _CategoryFormState extends State<_CategoryForm> {
                           shape: BoxShape.circle,
                           border: Border.all(color: _color == hex ? c.text : Colors.transparent, width: 3),
                         ),
-                        child: _color == hex ? const Icon(Icons.check, color: Color(0xFF12161C)) : null,
+                        // As cores da paleta são claras: o ✓ é sempre escuro, nos dois temas.
+                        child: _color == hex ? Icon(Icons.check, color: PaletaTrilho.escuro.onAccent) : null,
                       ),
                     ),
                   ),
@@ -275,7 +276,7 @@ class TagsPage extends ConsumerWidget {
     final tags = ref.watch(tagsProvider);
     final usage = ref.watch(tagUsageProvider).value ?? const <int, int>{};
     return Scaffold(
-      appBar: AppBar(title: const Text('TAGS')),
+      appBar: AppBar(title: const Text('Tags')),
       body: AsyncView(
         tags,
         builder: (list) {

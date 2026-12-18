@@ -28,7 +28,7 @@ class TemplatesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(templatesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('MODELOS DE CHECKLIST')),
+      appBar: AppBar(title: const Text('Modelos de checklist')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(context, ref),
         icon: const Icon(Icons.add),
@@ -124,7 +124,7 @@ class _TemplateFormState extends State<_TemplateForm> {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.initial == null ? 'NOVO MODELO' : 'EDITAR MODELO')),
+      appBar: AppBar(title: Text(widget.initial == null ? 'Novo modelo' : 'Editar modelo')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         children: [

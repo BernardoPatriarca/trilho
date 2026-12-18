@@ -67,7 +67,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final data = ref.watch(taskListProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TAREFAS'),
+        title: const Text('Tarefas'),
         actions: [
           PopupMenuButton<TaskGrouping>(
             tooltip: 'Agrupar',

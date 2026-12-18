@@ -124,7 +124,7 @@ class _TaskTileState extends ConsumerState<TaskTile> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: done ? c.accent : Colors.transparent,
-                          border: Border.all(color: done ? c.accent : priorityColor(priority), width: 2),
+                          border: Border.all(color: done ? c.accent : context.priority(priority), width: 2),
                         ),
                         child: done ? Icon(Icons.check, size: 16, color: c.onAccent) : null,
                       ),

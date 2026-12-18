@@ -236,7 +236,7 @@ class _TaskEditPageState extends ConsumerState<TaskEditPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isNew ? 'NOVA TAREFA' : 'TAREFA'),
+          title: Text(_isNew ? 'Nova tarefa' : 'Tarefa'),
           actions: [
             if (!_isNew)
               PopupMenuButton<String>(
@@ -340,7 +340,7 @@ class _TaskEditPageState extends ConsumerState<TaskEditPage> {
               children: [
                 for (final p in Priority.values)
                   ChoiceChip(
-                    avatar: CircleAvatar(backgroundColor: priorityColor(p), radius: 6),
+                    avatar: CircleAvatar(backgroundColor: context.priority(p), radius: 6),
                     label: Text('${p.code} ${p.label}'),
                     selected: _priority == p.value,
                     onSelected: (_) => _touch(() => _priority = p.value),

@@ -272,7 +272,7 @@ class _EventEditPageState extends ConsumerState<EventEditPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isNew ? 'NOVO EVENTO' : 'EVENTO'),
+          title: Text(_isNew ? 'Novo evento' : 'Evento'),
           actions: [
             if (!_isNew) IconButton(tooltip: 'Excluir', icon: const Icon(Icons.delete_outline), onPressed: _delete),
           ],

@@ -380,7 +380,7 @@ class _RecurrenceEditorState extends State<RecurrenceEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('REPETIR', style: Theme.of(context).textTheme.titleLarge),
+            Text('Repetir', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               describeRecurrence(_rule, s),

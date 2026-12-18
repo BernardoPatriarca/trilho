@@ -8,7 +8,8 @@ import '../../domain/priority.dart';
 import '../../domain/text.dart';
 import '../utils/icons.dart';
 
-/// Título de seção em Oswald caixa-alta.
+/// Rótulo de seção dentro das listas: pequeno, em caixa alta e espaçado
+/// (o único lugar do app com caixa alta).
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.trailing});
   final String text;
@@ -21,19 +22,7 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                text.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: headingFont,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.2,
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            ),
+            child: Semantics(header: true, child: Text(text.toUpperCase(), style: sectionLabelStyle(context))),
           ),
           if (trailing != null)
             Flexible(
@@ -114,7 +103,7 @@ class PriorityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = priorityColor(priority);
+    final color = context.priority(priority);
     final label = compact ? priority.code : '${priority.code} · ${priority.label}';
     return Semantics(
       label: 'Prioridade ${priority.label}',

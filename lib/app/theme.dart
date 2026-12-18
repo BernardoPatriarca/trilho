@@ -1,9 +1,13 @@
-// Tema do Trilho: painel sóbrio, azul-lavanda sobre grafite (escuro, padrão)
-// ou sobre papel (claro). As cores ficam numa ThemeExtension para as telas
-// lerem `context.colors` e funcionarem nos dois temas.
+// Tema do Trilho, identidade "sinal verde": verde de ação sobre noite
+// (escuro, padrão) ou sobre papel (claro), cores chapadas e muito respiro.
+// As cores ficam numa ThemeExtension para as telas lerem `context.colors` e
+// funcionarem nos dois temas. Os valores vêm de `trilho_colors.dart`.
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/priority.dart';
+import 'trilho_colors.dart';
+
+export 'trilho_colors.dart';
 
 /// Paleta de um dos temas. Use `context.colors` nas telas.
 @immutable
@@ -12,60 +16,101 @@ class TrilhoColors extends ThemeExtension<TrilhoColors> {
     required this.background,
     required this.surface,
     required this.surfaceHigh,
+    required this.surfaceHighest,
     required this.border,
+    required this.borderStrong,
     required this.text,
     required this.textSecondary,
+    required this.textFaint,
     required this.accent,
+    required this.accentStrong,
+    required this.accentSoft,
     required this.onAccent,
     required this.error,
+    required this.errorSoft,
     required this.warning,
+    required this.warningSoft,
     required this.success,
+    required this.info,
+    required this.infoSoft,
   });
 
   final Color background;
   final Color surface;
   final Color surfaceHigh;
+  final Color surfaceHighest;
   final Color border;
+  final Color borderStrong;
   final Color text;
   final Color textSecondary;
+  final Color textFaint;
 
-  /// Destaque do Trilho (azul-lavanda).
+  /// Sinal verde: ação principal, seleção e "feito".
   final Color accent;
+  final Color accentStrong;
 
-  /// Texto sobre o destaque: sempre escuro.
+  /// Fundo suave do verde (aba ativa, chip selecionado).
+  final Color accentSoft;
+
+  /// Texto sobre o destaque.
   final Color onAccent;
   final Color error;
+  final Color errorSoft;
   final Color warning;
+  final Color warningSoft;
+
+  /// Igual ao destaque: concluir é o "siga".
   final Color success;
+  final Color info;
+  final Color infoSoft;
 
-  static const dark = TrilhoColors(
-    background: Color(0xFF12161C),
-    surface: Color(0xFF1D242E),
-    surfaceHigh: Color(0xFF2A333F),
-    border: Color(0xFF323C49),
-    text: Color(0xFFF3F1EA),
-    textSecondary: Color(0xFFA9B3BF),
-    accent: Color(0xFF8FA8FF),
-    onAccent: Color(0xFF12161C),
-    error: Color(0xFFFF6B6B),
-    warning: Color(0xFFFFB259),
-    success: Color(0xFF5FD39A),
-  );
+  static final dark = _from(PaletaTrilho.escuro);
+  static final light = _from(PaletaTrilho.claro);
 
-  // No claro, erro/aviso/sucesso usam tons mais escuros só para manter o
-  // contraste de texto sobre o fundo creme (mesma ideia do Lastro).
-  static const light = TrilhoColors(
-    background: Color(0xFFF3F1EA),
-    surface: Color(0xFFE6E2D6),
-    surfaceHigh: Color(0xFFD9D4C5),
-    border: Color(0xFFC9C3B2),
-    text: Color(0xFF12161C),
-    textSecondary: Color(0xFF4A5260),
-    accent: Color(0xFF8FA8FF),
-    onAccent: Color(0xFF12161C),
-    error: Color(0xFFC62828),
-    warning: Color(0xFFB45309),
-    success: Color(0xFF1B7F4B),
+  static TrilhoColors _from(
+    ({
+      Color background,
+      Color surface,
+      Color surfaceHigh,
+      Color surfaceHighest,
+      Color border,
+      Color borderStrong,
+      Color text,
+      Color textSecondary,
+      Color textFaint,
+      Color accent,
+      Color accentStrong,
+      Color accentSoft,
+      Color onAccent,
+      Color warning,
+      Color warningSoft,
+      Color error,
+      Color errorSoft,
+      Color info,
+      Color infoSoft,
+    })
+    p,
+  ) => TrilhoColors(
+    background: p.background,
+    surface: p.surface,
+    surfaceHigh: p.surfaceHigh,
+    surfaceHighest: p.surfaceHighest,
+    border: p.border,
+    borderStrong: p.borderStrong,
+    text: p.text,
+    textSecondary: p.textSecondary,
+    textFaint: p.textFaint,
+    accent: p.accent,
+    accentStrong: p.accentStrong,
+    accentSoft: p.accentSoft,
+    onAccent: p.onAccent,
+    error: p.error,
+    errorSoft: p.errorSoft,
+    warning: p.warning,
+    warningSoft: p.warningSoft,
+    success: p.accent,
+    info: p.info,
+    infoSoft: p.infoSoft,
   );
 
   @override
@@ -73,26 +118,44 @@ class TrilhoColors extends ThemeExtension<TrilhoColors> {
     Color? background,
     Color? surface,
     Color? surfaceHigh,
+    Color? surfaceHighest,
     Color? border,
+    Color? borderStrong,
     Color? text,
     Color? textSecondary,
+    Color? textFaint,
     Color? accent,
+    Color? accentStrong,
+    Color? accentSoft,
     Color? onAccent,
     Color? error,
+    Color? errorSoft,
     Color? warning,
+    Color? warningSoft,
     Color? success,
+    Color? info,
+    Color? infoSoft,
   }) => TrilhoColors(
     background: background ?? this.background,
     surface: surface ?? this.surface,
     surfaceHigh: surfaceHigh ?? this.surfaceHigh,
+    surfaceHighest: surfaceHighest ?? this.surfaceHighest,
     border: border ?? this.border,
+    borderStrong: borderStrong ?? this.borderStrong,
     text: text ?? this.text,
     textSecondary: textSecondary ?? this.textSecondary,
+    textFaint: textFaint ?? this.textFaint,
     accent: accent ?? this.accent,
+    accentStrong: accentStrong ?? this.accentStrong,
+    accentSoft: accentSoft ?? this.accentSoft,
     onAccent: onAccent ?? this.onAccent,
     error: error ?? this.error,
+    errorSoft: errorSoft ?? this.errorSoft,
     warning: warning ?? this.warning,
+    warningSoft: warningSoft ?? this.warningSoft,
     success: success ?? this.success,
+    info: info ?? this.info,
+    infoSoft: infoSoft ?? this.infoSoft,
   );
 
   @override
@@ -103,38 +166,47 @@ class TrilhoColors extends ThemeExtension<TrilhoColors> {
       background: l(background, other.background),
       surface: l(surface, other.surface),
       surfaceHigh: l(surfaceHigh, other.surfaceHigh),
+      surfaceHighest: l(surfaceHighest, other.surfaceHighest),
       border: l(border, other.border),
+      borderStrong: l(borderStrong, other.borderStrong),
       text: l(text, other.text),
       textSecondary: l(textSecondary, other.textSecondary),
+      textFaint: l(textFaint, other.textFaint),
       accent: l(accent, other.accent),
+      accentStrong: l(accentStrong, other.accentStrong),
+      accentSoft: l(accentSoft, other.accentSoft),
       onAccent: l(onAccent, other.onAccent),
       error: l(error, other.error),
+      errorSoft: l(errorSoft, other.errorSoft),
       warning: l(warning, other.warning),
+      warningSoft: l(warningSoft, other.warningSoft),
       success: l(success, other.success),
+      info: l(info, other.info),
+      infoSoft: l(infoSoft, other.infoSoft),
     );
   }
 }
 
 extension TrilhoThemeContext on BuildContext {
   TrilhoColors get colors => Theme.of(this).extension<TrilhoColors>() ?? TrilhoColors.dark;
+
+  /// Cor da prioridade no tema atual (coral, âmbar, azul, neutro).
+  Color priority(Priority p) => priorityColor(p, Theme.of(this).brightness);
 }
 
-/// Cores das prioridades (iguais nos dois temas). Sempre exibidas com rótulo.
-Color priorityColor(Priority p) => switch (p) {
-  Priority.p1 => const Color(0xFFFF5A5F),
-  Priority.p2 => const Color(0xFFFF9F43),
-  Priority.p3 => const Color(0xFF4DA3FF),
-  Priority.p4 => const Color(0xFF8A94A3),
-};
+/// Cores das prioridades (coral, âmbar, azul, neutro), em tons próprios para
+/// cada tema. Sempre exibidas com rótulo.
+Color priorityColor(Priority p, [Brightness brightness = Brightness.dark]) {
+  final list = brightness == Brightness.dark ? PaletaTrilho.prioridadeEscuro : PaletaTrilho.prioridadeClaro;
+  return list[p.value - 1];
+}
 
-const headingFont = 'SpaceGrotesk';
-const bodyFont = 'InstrumentSans';
 const tabular = [FontFeature.tabularFigures()];
 
 /// Duração padrão das animações (a especificação pede até 250 ms).
 const shortAnimation = Duration(milliseconds: 200);
 
-/// Estilo para números grandes (Oswald, algarismos tabulares).
+/// Estilo para números grandes (Space Grotesk, algarismos tabulares).
 TextStyle numberStyle(BuildContext context, double size, {Color? color, FontWeight weight = FontWeight.w600}) =>
     TextStyle(
       fontFamily: headingFont,
@@ -142,38 +214,60 @@ TextStyle numberStyle(BuildContext context, double size, {Color? color, FontWeig
       fontWeight: weight,
       color: color ?? context.colors.text,
       fontFeatures: tabular,
+      letterSpacing: size >= 24 ? -0.5 : 0,
       height: 1.1,
     );
 
+/// Rótulo de seção pequeno dentro das listas ("ATRASADAS", "HOJE"): o único
+/// lugar com caixa alta.
+TextStyle sectionLabelStyle(BuildContext context) => TextStyle(
+  fontFamily: bodyFont,
+  fontSize: 11.5,
+  fontWeight: FontWeight.w600,
+  letterSpacing: 1.0,
+  color: context.colors.textSecondary,
+);
+
 ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark ? TrilhoColors.dark : TrilhoColors.light;
+  final dark = brightness == Brightness.dark;
+  final c = dark ? TrilhoColors.dark : TrilhoColors.light;
 
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.accent,
     onPrimary: c.onAccent,
+    primaryContainer: c.accentSoft,
+    onPrimaryContainer: dark ? c.accentStrong : c.accent,
     secondary: c.accent,
     onSecondary: c.onAccent,
-    tertiary: c.warning,
+    secondaryContainer: c.accentSoft,
+    onSecondaryContainer: dark ? c.accentStrong : c.accent,
+    tertiary: c.info,
     onTertiary: c.onAccent,
+    tertiaryContainer: c.infoSoft,
+    onTertiaryContainer: c.info,
     error: c.error,
-    onError: brightness == Brightness.dark ? c.onAccent : Colors.white,
+    onError: dark ? c.onAccent : Colors.white,
+    errorContainer: c.errorSoft,
+    onErrorContainer: c.error,
     surface: c.background,
     onSurface: c.text,
     onSurfaceVariant: c.textSecondary,
+    surfaceDim: c.background,
+    surfaceBright: c.surfaceHigh,
     surfaceContainerLowest: c.background,
     surfaceContainerLow: c.surface,
     surfaceContainer: c.surface,
     surfaceContainerHigh: c.surfaceHigh,
-    surfaceContainerHighest: c.surfaceHigh,
-    outline: c.border,
+    surfaceContainerHighest: c.surfaceHighest,
+    outline: c.borderStrong,
     outlineVariant: c.border,
-    primaryContainer: c.surfaceHigh,
-    onPrimaryContainer: c.text,
-    secondaryContainer: c.accent,
-    onSecondaryContainer: c.onAccent,
     inverseSurface: c.text,
     onInverseSurface: c.background,
+    inversePrimary: c.accentStrong,
+    shadow: Colors.black,
+    scrim: Colors.black,
+    surfaceTint: Colors.transparent,
   );
 
   TextStyle h(double size, [FontWeight w = FontWeight.w600]) => TextStyle(
@@ -181,8 +275,8 @@ ThemeData buildTheme(Brightness brightness) {
     fontSize: size,
     fontWeight: w,
     color: c.text,
-    letterSpacing: 0.4,
-    fontFeatures: tabular,
+    letterSpacing: size >= 24 ? -0.5 : 0,
+    height: 1.15,
   );
   TextStyle b(double size, [FontWeight w = FontWeight.w400, Color? color]) =>
       TextStyle(fontFamily: bodyFont, fontSize: size, fontWeight: w, color: color ?? c.text);
@@ -194,22 +288,22 @@ ThemeData buildTheme(Brightness brightness) {
     headlineLarge: h(32),
     headlineMedium: h(28),
     headlineSmall: h(24),
-    titleLarge: h(22, FontWeight.w500),
+    titleLarge: h(20),
     titleMedium: b(16, FontWeight.w500),
     titleSmall: b(14, FontWeight.w500),
     bodyLarge: b(16),
     bodyMedium: b(14),
-    bodySmall: b(12, FontWeight.w400, c.textSecondary),
+    bodySmall: b(12.5, FontWeight.w400, c.textSecondary),
     labelLarge: b(14, FontWeight.w600),
-    labelMedium: b(12, FontWeight.w500),
-    labelSmall: b(11, FontWeight.w500, c.textSecondary),
+    labelMedium: b(12.5, FontWeight.w500),
+    labelSmall: b(11.5, FontWeight.w500, c.textSecondary),
   );
 
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
-  OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
-    borderSide: BorderSide(color: color, width: width),
-  );
+  RoundedRectangleBorder rounded(double r, [BorderSide side = BorderSide.none]) =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(r), side: side);
+  OutlineInputBorder input([BorderSide side = BorderSide.none]) =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: side);
+  bool sel(Set<WidgetState> s) => s.contains(WidgetState.selected);
 
   return ThemeData(
     useMaterial3: true,
@@ -217,150 +311,271 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: scheme,
     extensions: [c],
     scaffoldBackgroundColor: c.background,
+    canvasColor: c.background,
     fontFamily: bodyFont,
     textTheme: textTheme,
+    splashFactory: InkSparkle.splashFactory,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     appBarTheme: AppBarTheme(
       backgroundColor: c.background,
       surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      elevation: 0,
       foregroundColor: c.text,
       centerTitle: false,
-      titleTextStyle: h(22, FontWeight.w500),
+      toolbarHeight: 64,
+      titleSpacing: 20,
+      titleTextStyle: h(30),
     ),
     cardTheme: CardThemeData(
       color: c.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: c.border),
-      ),
+      shape: rounded(20, dark ? BorderSide.none : BorderSide(color: c.border)),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: c.accent,
+      elevation: 0,
+      indicatorColor: c.accentSoft,
+      indicatorShape: rounded(12),
       height: 68,
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? c.onAccent : c.textSecondary),
+        (s) => IconThemeData(size: 22, color: sel(s) ? c.accent : c.textFaint),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => b(12, FontWeight.w500, s.contains(WidgetState.selected) ? c.text : c.textSecondary),
+        (s) => b(11.5, sel(s) ? FontWeight.w600 : FontWeight.w500, sel(s) ? c.text : c.textFaint),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: c.accent,
       foregroundColor: c.onAccent,
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      elevation: 1,
+      focusElevation: 1,
+      hoverElevation: 2,
+      highlightElevation: 2,
+      shape: rounded(18),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: c.accent,
         foregroundColor: c.onAccent,
         disabledBackgroundColor: c.surfaceHigh,
+        disabledForegroundColor: c.textFaint,
         minimumSize: const Size(48, 52),
-        shape: shape,
-        textStyle: b(16, FontWeight.w600),
+        shape: rounded(16),
+        textStyle: b(15, FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.text,
-        minimumSize: const Size(48, 48),
-        side: BorderSide(color: c.border),
-        shape: shape,
-        textStyle: b(14, FontWeight.w500),
+        minimumSize: const Size(48, 52),
+        side: BorderSide(color: c.borderStrong),
+        shape: rounded(16),
+        textStyle: b(15, FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        // No claro, o lavanda sobre creme tem pouco contraste: texto escuro.
-        foregroundColor: brightness == Brightness.dark ? c.accent : const Color(0xFF3A4FB0),
+        foregroundColor: c.accent,
         minimumSize: const Size(48, 48),
+        shape: rounded(12),
         textStyle: b(14, FontWeight.w600),
       ),
     ),
-    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: const Size(48, 48))),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: c.text, minimumSize: const Size(48, 48)),
+    ),
     chipTheme: ChipThemeData(
-      backgroundColor: c.surface,
-      selectedColor: c.accent,
+      color: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.disabled)) return c.surface;
+        return sel(s) ? c.accentSoft : c.surfaceHigh;
+      }),
+      backgroundColor: c.surfaceHigh,
+      selectedColor: c.accentSoft,
       disabledColor: c.surface,
-      labelStyle: b(14, FontWeight.w500),
-      secondaryLabelStyle: b(14, FontWeight.w600, c.onAccent),
-      checkmarkColor: c.onAccent,
-      side: BorderSide(color: c.border),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      labelStyle: b(
+        13.5,
+        FontWeight.w500,
+      ).copyWith(color: WidgetStateColor.resolveWith((s) => sel(s) ? c.accent : c.text)),
+      secondaryLabelStyle: b(13.5, FontWeight.w600, c.accent),
+      checkmarkColor: c.accent,
+      iconTheme: IconThemeData(color: c.textSecondary, size: 18),
+      side: BorderSide.none,
+      shape: rounded(10),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: c.surface,
+      fillColor: c.surfaceHigh,
       labelStyle: b(14, FontWeight.w400, c.textSecondary),
-      hintStyle: b(14, FontWeight.w400, c.textSecondary),
+      floatingLabelStyle: b(14, FontWeight.w500, c.accent),
+      hintStyle: b(14, FontWeight.w400, c.textFaint),
+      prefixIconColor: c.textSecondary,
+      suffixIconColor: c.textSecondary,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      border: border(c.border),
-      enabledBorder: border(c.border),
-      focusedBorder: border(c.accent, 2),
-      errorBorder: border(c.error),
-      focusedErrorBorder: border(c.error, 2),
+      border: input(),
+      enabledBorder: input(),
+      disabledBorder: input(),
+      focusedBorder: input(BorderSide(color: c.accent, width: 1.5)),
+      errorBorder: input(BorderSide(color: c.error)),
+      focusedErrorBorder: input(BorderSide(color: c.error, width: 1.5)),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: c.accent,
+      selectionColor: c.accent.withValues(alpha: 0.3),
+      selectionHandleColor: c.accent,
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: c.surfaceHigh,
-      contentTextStyle: b(14),
-      actionTextColor: brightness == Brightness.dark ? c.accent : const Color(0xFF3A4FB0),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: c.text,
+      contentTextStyle: b(14, FontWeight.w500, c.background),
+      actionTextColor: dark ? PaletaTrilho.claro.accent : PaletaTrilho.escuro.accent,
+      shape: rounded(14),
+      elevation: 0,
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      titleTextStyle: h(22, FontWeight.w500),
+      elevation: 0,
+      shape: rounded(24),
+      titleTextStyle: h(22),
+      contentTextStyle: b(15, FontWeight.w400, c.textSecondary),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: c.surface,
+      modalBackgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      modalElevation: 0,
       showDragHandle: true,
+      dragHandleColor: c.borderStrong,
+      dragHandleSize: const Size(36, 4),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     ),
-    dividerTheme: DividerThemeData(color: c.border, space: 1),
+    popupMenuTheme: PopupMenuThemeData(
+      color: c.surfaceHigh,
+      surfaceTintColor: Colors.transparent,
+      elevation: 2,
+      shape: rounded(14),
+      textStyle: b(14),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(c.surfaceHigh),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shape: WidgetStatePropertyAll(rounded(14)),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: c.border, space: 1, thickness: 1),
     listTileTheme: ListTileThemeData(
       iconColor: c.textSecondary,
-      titleTextStyle: b(16, FontWeight.w500),
+      titleTextStyle: b(15.5, FontWeight.w500),
       subtitleTextStyle: b(13, FontWeight.w400, c.textSecondary),
       minVerticalPadding: 12,
+      shape: rounded(14),
+    ),
+    expansionTileTheme: ExpansionTileThemeData(
+      iconColor: c.textSecondary,
+      collapsedIconColor: c.textSecondary,
+      shape: const Border(),
+      collapsedShape: const Border(),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: c.accent,
-      linearTrackColor: c.surfaceHigh,
-      circularTrackColor: c.surfaceHigh,
+      linearTrackColor: c.surfaceHighest,
+      circularTrackColor: c.surfaceHighest,
+      linearMinHeight: 6,
+      borderRadius: BorderRadius.circular(3),
     ),
     checkboxTheme: CheckboxThemeData(
-      fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.accent : Colors.transparent,
-      ),
+      fillColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : Colors.transparent),
       checkColor: WidgetStatePropertyAll(c.onAccent),
-      side: BorderSide(color: c.textSecondary, width: 2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-    ),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.onAccent : c.textSecondary,
+      side: WidgetStateBorderSide.resolveWith(
+        (s) => sel(s) ? BorderSide(color: c.accent, width: 2) : BorderSide(color: c.borderStrong, width: 2),
       ),
-      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.accent : c.surfaceHigh),
+      shape: rounded(7),
+    ),
+    radioTheme: RadioThemeData(fillColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : c.borderStrong)),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.onAccent : c.textSecondary),
+      trackColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : c.surfaceHighest),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : c.borderStrong),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
-      style: SegmentedButton.styleFrom(
-        selectedBackgroundColor: c.accent,
-        selectedForegroundColor: c.onAccent,
-        foregroundColor: c.text,
-        side: BorderSide(color: c.border),
-        minimumSize: const Size(48, 48),
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.surfaceHighest : c.surface),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.text : c.textSecondary),
+        iconColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.text : c.textSecondary),
+        textStyle: WidgetStatePropertyAll(b(13.5, FontWeight.w600)),
+        side: WidgetStatePropertyAll(BorderSide(color: c.surface, width: 3)),
+        shape: WidgetStatePropertyAll(rounded(12)),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
+        overlayColor: WidgetStatePropertyAll(c.text.withValues(alpha: 0.06)),
       ),
     ),
-    datePickerTheme: DatePickerThemeData(backgroundColor: c.surface, surfaceTintColor: Colors.transparent),
-    timePickerTheme: TimePickerThemeData(backgroundColor: c.surface),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(color: c.text, borderRadius: BorderRadius.circular(8)),
+      textStyle: b(12.5, FontWeight.w500, c.background),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: c.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: rounded(24),
+      headerBackgroundColor: c.surface,
+      headerForegroundColor: c.text,
+      headerHeadlineStyle: h(28),
+      weekdayStyle: b(12.5, FontWeight.w500, c.textFaint),
+      dayStyle: b(14, FontWeight.w500),
+      todayForegroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.onAccent : c.accent),
+      todayBackgroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : Colors.transparent),
+      todayBorder: BorderSide(color: c.accent),
+      dayForegroundColor: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.disabled)) return c.textFaint;
+        return sel(s) ? c.onAccent : c.text;
+      }),
+      dayBackgroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : Colors.transparent),
+      yearForegroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.onAccent : c.text),
+      yearBackgroundColor: WidgetStateProperty.resolveWith((s) => sel(s) ? c.accent : Colors.transparent),
+      rangeSelectionBackgroundColor: c.accentSoft,
+      dividerColor: c.border,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c.surfaceHigh,
+        border: input(),
+        enabledBorder: input(),
+        focusedBorder: input(BorderSide(color: c.accent, width: 1.5)),
+      ),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: c.textSecondary),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: c.accent),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: c.surface,
+      elevation: 0,
+      shape: rounded(24),
+      hourMinuteColor: WidgetStateColor.resolveWith((s) => sel(s) ? c.accentSoft : c.surfaceHigh),
+      hourMinuteTextColor: WidgetStateColor.resolveWith((s) => sel(s) ? c.accent : c.text),
+      hourMinuteShape: rounded(14),
+      dayPeriodColor: WidgetStateColor.resolveWith((s) => sel(s) ? c.accentSoft : Colors.transparent),
+      dayPeriodTextColor: WidgetStateColor.resolveWith((s) => sel(s) ? c.accent : c.textSecondary),
+      dayPeriodBorderSide: BorderSide(color: c.borderStrong),
+      dialBackgroundColor: c.surfaceHigh,
+      dialHandColor: c.accent,
+      dialTextColor: WidgetStateColor.resolveWith((s) => sel(s) ? c.onAccent : c.text),
+      entryModeIconColor: c.textSecondary,
+      helpTextStyle: b(12.5, FontWeight.w600, c.textSecondary),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: c.textSecondary),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: c.accent),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c.surfaceHigh,
+        border: input(),
+        enabledBorder: input(),
+        focusedBorder: input(BorderSide(color: c.accent, width: 1.5)),
+      ),
+    ),
   );
 }

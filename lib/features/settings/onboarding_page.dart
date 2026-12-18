@@ -243,7 +243,7 @@ class _StepView extends StatelessWidget {
           const SizedBox(height: 24),
           if (step.brand) const TrilhoSymbol(size: 72) else Icon(step.icon, size: 64, color: c.accent),
           const SizedBox(height: 24),
-          Text(step.title.toUpperCase(), style: Theme.of(context).textTheme.headlineMedium),
+          Text(step.title, style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 12),
           Text(step.text, style: TextStyle(fontSize: 16, height: 1.45, color: c.textSecondary)),
           if (step.action != null) ...[

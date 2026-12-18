@@ -93,7 +93,7 @@ class _AgendaPageState extends ConsumerState<AgendaPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AGENDA'),
+        title: const Text('Agenda'),
         actions: [
           TextButton(onPressed: _goToday, child: const Text('Hoje')),
           IconButton(

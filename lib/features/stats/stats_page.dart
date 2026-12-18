@@ -28,7 +28,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
   Widget build(BuildContext context) {
     final stats = ref.watch(statsProvider(_period));
     return Scaffold(
-      appBar: AppBar(title: const Text('ESTATÍSTICAS')),
+      appBar: AppBar(title: const Text('Estatísticas')),
       body: Column(
         children: [
           Padding(
@@ -173,8 +173,8 @@ class _Metric extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              label.toUpperCase(),
-              style: TextStyle(fontFamily: headingFont, fontSize: 13, letterSpacing: 1, color: c.textSecondary),
+              label,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: c.textSecondary),
             ),
             const SizedBox(height: 6),
             Text(value, style: numberStyle(context, 30)),
@@ -214,7 +214,7 @@ class _ReviewCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'REVISÃO DA SEMANA',
+              'Revisão da semana',
               style: TextStyle(fontFamily: headingFont, fontSize: 15, letterSpacing: 1.2, color: c.onAccent),
             ),
             const SizedBox(height: 12),

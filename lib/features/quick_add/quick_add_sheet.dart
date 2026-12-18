@@ -176,7 +176,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('ADIÇÃO RÁPIDA', style: Theme.of(context).textTheme.titleLarge),
+            Text('Adição rápida', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             TextField(
               key: const Key('quickAddField'),

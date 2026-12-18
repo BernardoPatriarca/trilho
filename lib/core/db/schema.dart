@@ -12,7 +12,7 @@
 //   backup) e 'teste' ("Testar lembrete em 1 minuto").
 import 'package:sqflite/sqflite.dart';
 
-const schemaVersion = 1;
+const schemaVersion = 2;
 
 /// Ordem das tabelas respeitando as chaves estrangeiras (pais primeiro).
 /// Usada pelo backup para apagar (ordem inversa) e inserir.
@@ -179,18 +179,36 @@ CREATE TABLE config (
     'CREATE INDEX idx_lembrete_alvo ON lembrete(alvo_tipo, alvo_id)',
     'CREATE INDEX idx_checklist_tarefa ON checklist_item(tarefa_id)',
   ],
+  // v2 (1.1.0): só troca as cores antigas do seed pelas da nova identidade.
+  2: [
+    for (final MapEntry(key: from, value: to) in seedColorsV2.entries)
+      "UPDATE categoria SET cor = '$to' WHERE UPPER(cor) = '$from'",
+  ],
 };
 
-/// Categorias iniciais: cores distintas, legíveis no claro e no escuro.
+/// Categorias iniciais: cores da paleta "sinal verde", legíveis no claro e
+/// no escuro.
 const seedCategories = [
-  ('Trabalho', '#5B8DEF', 'work'),
-  ('Estudo', '#A97CF8', 'school'),
-  ('Casa', '#E0A43A', 'home'),
-  ('Pessoal', '#3FB8A9', 'person'),
-  ('Saúde', '#F0637A', 'favorite'),
-  ('Finanças', '#4CB86A', 'payments'),
-  ('Compras', '#F08A3C', 'shopping_cart'),
+  ('Trabalho', '#8DB4F0', 'work'),
+  ('Estudo', '#B7A3EE', 'school'),
+  ('Casa', '#7FD89B', 'home'),
+  ('Pessoal', '#6FCBD1', 'person'),
+  ('Saúde', '#E79AC0', 'favorite'),
+  ('Finanças', '#C9D36A', 'payments'),
+  ('Compras', '#F2B65A', 'shopping_cart'),
 ];
+
+/// Cores do seed da v1 → cores novas (redesign "sinal verde"). A troca é por
+/// cor, não por nome: cor escolhida à mão pelo usuário fica como está.
+const seedColorsV2 = {
+  '#5B8DEF': '#8DB4F0',
+  '#A97CF8': '#B7A3EE',
+  '#E0A43A': '#7FD89B',
+  '#3FB8A9': '#6FCBD1',
+  '#F0637A': '#E79AC0',
+  '#4CB86A': '#C9D36A',
+  '#F08A3C': '#F2B65A',
+};
 
 const seedMarketItems = [
   'arroz',

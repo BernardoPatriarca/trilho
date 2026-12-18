@@ -122,13 +122,13 @@ void main() {
   testWidgets('onboarding na primeira execução e pular tudo', (tester) async {
     final db = await openWidgetDb(onboarded: false);
     await pumpApp(tester, db);
-    expect(find.text('BEM-VINDO AO TRILHO'), findsOneWidget);
+    expect(find.text('Bem-vindo ao Trilho'), findsOneWidget);
     await tester.tap(find.byKey(const Key('onboardingNext')));
     await settle(tester);
-    expect(find.text('LEMBRETES DE VERDADE'), findsOneWidget);
+    expect(find.text('Lembretes de verdade'), findsOneWidget);
     await tester.tap(find.text('Pular tudo'));
     await settle(tester);
-    expect(find.text('HOJE'), findsOneWidget);
+    expect(pageTitle('Hoje'), findsOneWidget);
     expect((await ConfigRepository(db).load()).onboarded, isTrue);
   });
 
@@ -153,6 +153,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Confirmar'));
     await settle(tester, 4);
     expect(find.text('Digite o seu PIN'), findsNothing);
-    expect(find.text('HOJE'), findsOneWidget);
+    expect(pageTitle('Hoje'), findsOneWidget);
   });
 }

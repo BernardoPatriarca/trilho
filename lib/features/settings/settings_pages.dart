@@ -25,7 +25,7 @@ class PreferencesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cfg = ref.watch(configProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('PREFERÊNCIAS')),
+      appBar: AppBar(title: const Text('Preferências')),
       body: AsyncView(
         cfg,
         builder: (cfg) {
@@ -271,7 +271,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: PinPad(
-        title: 'TRILHO',
+        title: 'Trilho',
         subtitle: 'Digite o seu PIN',
         error: _error,
         onSubmit: (pin) async {
@@ -401,13 +401,13 @@ class AboutPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     return Scaffold(
-      appBar: AppBar(title: const Text('SOBRE')),
+      appBar: AppBar(title: const Text('Sobre')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           Center(child: TrilhoAppIcon(size: 96)),
           const SizedBox(height: 12),
-          Center(child: Text('TRILHO', style: Theme.of(context).textTheme.headlineMedium)),
+          Center(child: Text('Trilho', style: Theme.of(context).textTheme.headlineMedium)),
           Center(
             child: Text('Versão 1.0.1', style: TextStyle(color: c.textSecondary)),
           ),

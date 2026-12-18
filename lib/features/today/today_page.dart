@@ -54,7 +54,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final data = ref.watch(todayProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('HOJE'),
+        title: const Text('Hoje'),
         actions: [
           IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: () => context.push('/busca')),
         ],
