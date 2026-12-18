@@ -15,7 +15,11 @@ void main() {
     await pumpApp(tester, await openWidgetDb());
     final fab = find.byKey(const Key('quickAddFab'));
 
-    for (final (tab, title) in const [('Agenda', 'Agenda'), ('Tarefas', 'Tarefas'), ('Estatísticas', 'Estatísticas')]) {
+    for (final (tab, title) in const [
+      ('Agenda', 'Novembro'),
+      ('Tarefas', 'Tarefas'),
+      ('Estatísticas', 'Estatísticas'),
+    ]) {
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
       await settle(tester);
       expect(pageTitle(title), findsOneWidget);

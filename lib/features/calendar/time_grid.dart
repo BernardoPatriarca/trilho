@@ -80,21 +80,19 @@ class _TimeGridState extends ConsumerState<TimeGrid> {
                       excludeSemantics: true,
                       child: Column(
                         children: [
-                          Text(weekdayShort[d.weekday], style: TextStyle(fontSize: 12, color: c.textSecondary)),
+                          Text(weekdayShort[d.weekday], style: TextStyle(fontSize: 12, color: c.textFaint)),
                           Container(
                             margin: const EdgeInsets.only(top: 2, bottom: 4),
-                            padding: const EdgeInsets.all(6),
+                            width: 30,
+                            height: 30,
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isSameDay(d, widget.now) ? c.accent : null,
                             ),
                             child: Text(
                               '${d.day}',
-                              style: TextStyle(
-                                fontFeatures: tabular,
-                                fontWeight: FontWeight.w600,
-                                color: isSameDay(d, widget.now) ? c.onAccent : c.text,
-                              ),
+                              style: numberStyle(context, 14, color: isSameDay(d, widget.now) ? c.onAccent : c.text),
                             ),
                           ),
                         ],
@@ -107,13 +105,40 @@ class _TimeGridState extends ConsumerState<TimeGrid> {
         // Faixa de dia inteiro.
         if (allDay.isNotEmpty)
           Container(
-            padding: const EdgeInsets.only(left: _labelWidth, bottom: 4),
+            margin: multi ? const EdgeInsets.only(bottom: 6) : const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: multi ? const EdgeInsets.symmetric(vertical: 4) : const EdgeInsets.fromLTRB(10, 6, 6, 6),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.border)),
+              color: c.surface,
+              borderRadius: multi ? null : BorderRadius.circular(14),
+              border: multi
+                  ? Border.symmetric(horizontal: BorderSide(color: c.border))
+                  : (Theme.of(context).brightness == Brightness.light ? Border.all(color: c.border) : null),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (multi)
+                  SizedBox(
+                    width: _labelWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Dia\ntodo',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, height: 1.1, fontWeight: FontWeight.w600, color: c.textFaint),
+                      ),
+                    ),
+                  )
+                else
+                  Container(
+                    margin: const EdgeInsets.only(top: 2, right: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(color: c.surfaceHigh, borderRadius: BorderRadius.circular(7)),
+                    child: Text(
+                      'Dia todo',
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.textSecondary),
+                    ),
+                  ),
                 for (final d in widget.days)
                   Expanded(
                     child: Column(
@@ -146,10 +171,11 @@ class _TimeGridState extends ConsumerState<TimeGrid> {
                         for (var h = 1; h < 24; h++)
                           Positioned(
                             top: h * hourHeight - 7,
-                            right: 6,
+                            right: 8,
                             child: Text(
-                              '${h.toString().padLeft(2, '0')}:00',
-                              style: TextStyle(fontSize: 10, color: c.textSecondary, fontFeatures: tabular),
+                              h.toString().padLeft(2, '0'),
+                              semanticsLabel: '${h.toString().padLeft(2, '0')}:00',
+                              style: numberStyle(context, 11, color: c.textFaint, weight: FontWeight.w500),
                             ),
                           ),
                       ],
@@ -198,12 +224,16 @@ class _AllDayChip extends StatelessWidget {
           width: double.infinity,
           margin: const EdgeInsets.fromLTRB(1, 1, 1, 1),
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(color.withValues(alpha: 0.16), context.colors.surface),
+            borderRadius: BorderRadius.circular(6),
+            border: Border(left: BorderSide(color: color, width: 3)),
+          ),
           child: Text(
             e.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF12161C)),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: context.colors.text),
           ),
         ),
       ),
@@ -299,14 +329,9 @@ class _DayColumn extends StatelessWidget {
                   top: h * hourHeight,
                   left: 0,
                   right: 0,
-                  child: Container(height: 1, color: c.border.withValues(alpha: 0.6)),
+                  child: Container(height: 1, color: c.border),
                 ),
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: 0,
-                child: Container(width: 1, color: c.border.withValues(alpha: 0.4)),
-              ),
+              Positioned(top: 0, bottom: 0, left: 0, child: Container(width: 1, color: c.border)),
               // Tarefas com duração: faixa do período (ex.: 20h–21h) por baixo.
               for (final t in tasks.where((t) => t.estimateMin != null))
                 Positioned(
@@ -320,9 +345,9 @@ class _DayColumn extends StatelessWidget {
                   child: IgnorePointer(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: c.accent.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: c.accent.withValues(alpha: 0.7)),
+                        color: c.accentSoft,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: c.accent.withValues(alpha: 0.5)),
                       ),
                     ),
                   ),
@@ -356,8 +381,8 @@ class _DayColumn extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: c.surfaceHigh,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: c.accent),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: c.borderStrong),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -374,7 +399,7 @@ class _DayColumn extends StatelessWidget {
                                   t.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 11),
+                                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: c.text),
                                 ),
                               ),
                             ],
@@ -386,7 +411,7 @@ class _DayColumn extends StatelessWidget {
                 ),
               if (isSameDay(day, now))
                 Positioned(
-                  top: minutesOfDay(now) * hourHeight / 60 - 1,
+                  top: minutesOfDay(now) * hourHeight / 60 - 4,
                   left: 0,
                   right: 0,
                   child: Semantics(
@@ -394,8 +419,8 @@ class _DayColumn extends StatelessWidget {
                     child: Row(
                       children: [
                         Container(
-                          width: 8,
-                          height: 8,
+                          width: 9,
+                          height: 9,
                           decoration: BoxDecoration(color: c.error, shape: BoxShape.circle),
                         ),
                         Expanded(child: Container(height: 2, color: c.error)),
@@ -421,6 +446,7 @@ class _EventBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Semantics(
       button: true,
       label: eventSemantics(e, now, category),
@@ -428,8 +454,13 @@ class _EventBlock extends StatelessWidget {
       child: GestureDetector(
         onTap: () => context.push(occurrenceRoute(e)),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(6)),
+          margin: const EdgeInsets.only(left: 2, right: 2, bottom: 1),
+          padding: EdgeInsets.fromLTRB(compact ? 4 : 10, 4, 4, 2),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(color.withValues(alpha: 0.16), c.surface),
+            borderRadius: BorderRadius.circular(8),
+            border: Border(left: BorderSide(color: color, width: 3)),
+          ),
           // Bloco curto: o texto é cortado (sem rolar) em vez de estourar.
           child: SingleChildScrollView(
             physics: const NeverScrollableScrollPhysics(),
@@ -440,17 +471,14 @@ class _EventBlock extends StatelessWidget {
                   e.title,
                   maxLines: compact ? 3 : 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: compact ? 10 : 13,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF12161C),
-                  ),
+                  style: TextStyle(fontSize: compact ? 10.5 : 12.5, fontWeight: FontWeight.w600, color: c.text),
                 ),
                 if (!compact)
                   Text(
-                    eventTimeLabel(e),
+                    [eventTimeLabel(e), ?category?.name].join(' · '),
                     maxLines: 1,
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF12161C), fontFeatures: tabular),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: c.textSecondary, fontFeatures: tabular),
                   ),
               ],
             ),

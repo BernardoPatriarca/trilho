@@ -242,21 +242,17 @@ class _SearchField extends StatelessWidget {
       label: 'Buscar tarefas e eventos',
       excludeSemantics: true,
       child: Material(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(16),
+        color: c.surfaceHigh,
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: c.border),
-            ),
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                Icon(Icons.search, color: c.textSecondary),
+                Icon(Icons.search, size: 20, color: c.textSecondary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

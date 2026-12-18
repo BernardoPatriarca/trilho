@@ -548,7 +548,12 @@ class TileGroup extends StatelessWidget {
                         child: Text(title!, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 16.5)),
                       ),
                     ),
-                    ?trailing,
+                    if (trailing != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Align(alignment: Alignment.centerRight, child: trailing),
+                      ),
+                    ],
                   ],
                 ),
               ),
