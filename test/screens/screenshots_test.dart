@@ -184,8 +184,12 @@ void main() {
 
     Future<void> shot(String name) async {
       await settle(tester, 8);
-      final boundary = tester.renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
-      final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
+      // A camada da tela inteira (inclui folhas e diálogos).
+      final view = tester.binding.renderViews.first;
+      final layer = view.debugLayer! as OffsetLayer;
+      final image = await tester.runAsync(
+        () => layer.toImage(Offset.zero & tester.view.physicalSize, pixelRatio: 1 / tester.view.devicePixelRatio),
+      );
       final bytes = await tester.runAsync(() => image!.toByteData(format: ui.ImageByteFormat.png));
       File('${out.path}/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
     }
@@ -205,5 +209,24 @@ void main() {
     await settle(tester);
     await tester.scrollUntilVisible(find.text('CHECKLIST'), 300, scrollable: find.byType(Scrollable).last);
     await shot('7-tarefa-checklist');
+    router.pop();
+    await settle(tester);
+    await tester.tap(find.text('Hoje').last);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('quickAddFab')));
+    await settle(tester);
+    expect(find.text('Adição rápida'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('quickAddField')), 'Mercado amanhã 18h @compras !2');
+    await shot('8-adicao-rapida');
+    Navigator.of(tester.element(find.byKey(const Key('quickAddField')))).pop();
+    await settle(tester);
+    router.push('/busca');
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'den');
+    await shot('9-busca');
+    router.pop();
+    await settle(tester);
+    await tester.tap(find.text('Mais').last);
+    await shot('10-mais');
   });
 }

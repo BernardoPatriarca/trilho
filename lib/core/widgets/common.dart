@@ -11,14 +11,15 @@ import '../utils/icons.dart';
 /// Rótulo de seção dentro das listas: pequeno, em caixa alta e espaçado
 /// (o único lugar do app com caixa alta).
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.trailing});
+  const SectionTitle(this.text, {super.key, this.trailing, this.padding = const EdgeInsets.fromLTRB(4, 20, 4, 8)});
   final String text;
   final Widget? trailing;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+      padding: padding,
       child: Row(
         children: [
           Expanded(
@@ -571,3 +572,56 @@ final ButtonStyle compactTextButton = TextButton.styleFrom(
   padding: const EdgeInsets.symmetric(horizontal: 8),
   textStyle: const TextStyle(fontFamily: bodyFont, fontSize: 13, fontWeight: FontWeight.w600),
 );
+
+/// Seção de formulário: cartão com rótulo de seção pequeno e os campos.
+class FormSection extends StatelessWidget {
+  const FormSection({super.key, this.title, this.trailing, required this.children});
+  final String? title;
+  final Widget? trailing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, title == null ? 12 : 6, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                SectionTitle(title!, trailing: trailing, padding: const EdgeInsets.fromLTRB(0, 10, 0, 10)),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Caixa de marcar do Trilho (tarefas e itens de checklist): 22 px, raio 7,
+/// borda de 2 px; marcada = verde com ✓.
+class RoundCheck extends StatelessWidget {
+  const RoundCheck({super.key, required this.checked, this.borderColor, this.size = 22});
+  final bool checked;
+  final Color? borderColor;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: shortAnimation,
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 7 / 22),
+        color: checked ? c.accent : Colors.transparent,
+        border: Border.all(color: checked ? c.accent : (borderColor ?? c.borderStrong), width: 2),
+      ),
+      child: checked ? Icon(Icons.check_rounded, size: size * 16 / 22, color: c.onAccent) : null,
+    );
+  }
+}

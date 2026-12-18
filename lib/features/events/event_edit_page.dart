@@ -278,7 +278,7 @@ class _EventEditPageState extends ConsumerState<EventEditPage> {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
           children: [
             if (_isRecurringExisting)
               Padding(
@@ -296,125 +296,150 @@ class _EventEditPageState extends ConsumerState<EventEditPage> {
                   ],
                 ),
               ),
-            TextField(
-              key: const Key('eventTitle'),
-              controller: _title,
-              autofocus: _isNew && _title.text.isEmpty,
-              textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-              decoration: const InputDecoration(labelText: 'Título'),
-              onChanged: (_) => _touch(() {}),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Row(
-                  children: [
-                    Icon(Icons.error_outline, color: c.error, size: 18),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(_error!, style: TextStyle(color: c.error)),
+            FormSection(
+              children: [
+                TextField(
+                  key: const Key('eventTitle'),
+                  controller: _title,
+                  autofocus: _isNew && _title.text.isEmpty,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                  decoration: const InputDecoration(labelText: 'Título'),
+                  onChanged: (_) => _touch(() {}),
+                ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Row(
+                      children: [
+                        Icon(Icons.error_outline, color: c.error, size: 18),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(_error!, style: TextStyle(color: c.error)),
+                        ),
+                      ],
                     ),
+                  ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Dia inteiro'),
+                  value: _allDay,
+                  onChanged: (v) => _touch(() {
+                    _allDay = v;
+                    if (v) {
+                      _start = dateOnly(_start);
+                      _end = dateOnly(_end);
+                    } else {
+                      _start = atMinutes(_start, 9 * 60);
+                      _end = isSameDay(_start, _end) ? _start.add(const Duration(hours: 1)) : atMinutes(_end, 10 * 60);
+                    }
+                  }),
+                ),
+              ],
+            ),
+            FormSection(
+              title: 'Início',
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: FieldButton(
+                        label: 'Data',
+                        icon: Icons.event_outlined,
+                        value: dayMonthYear(_start),
+                        onTap: _pickStartDate,
+                      ),
+                    ),
+                    if (!_allDay) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FieldButton(
+                          label: 'Hora',
+                          icon: Icons.schedule,
+                          value: hm(_start),
+                          onTap: _pickStartTime,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Dia inteiro'),
-              value: _allDay,
-              onChanged: (v) => _touch(() {
-                _allDay = v;
-                if (v) {
-                  _start = dateOnly(_start);
-                  _end = dateOnly(_end);
-                } else {
-                  _start = atMinutes(_start, 9 * 60);
-                  _end = isSameDay(_start, _end) ? _start.add(const Duration(hours: 1)) : atMinutes(_end, 10 * 60);
-                }
-              }),
-            ),
-            const SectionTitle('Início'),
-            Row(
-              children: [
-                Expanded(
-                  child: FieldButton(
-                    label: 'Data',
-                    icon: Icons.event_outlined,
-                    value: dayMonthYear(_start),
-                    onTap: _pickStartDate,
-                  ),
-                ),
-                if (!_allDay) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FieldButton(label: 'Hora', icon: Icons.schedule, value: hm(_start), onTap: _pickStartTime),
-                  ),
-                ],
               ],
             ),
-            const SectionTitle('Fim'),
-            Row(
+            FormSection(
+              title: 'Fim',
               children: [
-                Expanded(
-                  child: FieldButton(
-                    label: 'Data',
-                    icon: Icons.event_outlined,
-                    value: dayMonthYear(_end),
-                    onTap: _pickEndDate,
-                  ),
-                ),
-                if (!_allDay) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FieldButton(label: 'Hora', icon: Icons.schedule, value: hm(_end), onTap: _pickEndTime),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 8),
-            RecurrenceField(rule: _rule, start: _start, onChanged: (r) => _touch(() => _rule = r)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _local,
-              decoration: const InputDecoration(labelText: 'Local', prefixIcon: Icon(Icons.place_outlined)),
-              onChanged: (_) => _touch(() {}),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _desc,
-              minLines: 2,
-              maxLines: 8,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Descrição', alignLabelWithHint: true),
-              onChanged: (_) => _touch(() {}),
-            ),
-            const SectionTitle('Categoria'),
-            CategoryPicker(value: _categoryId, onChanged: (id) => _touch(() => _categoryId = id)),
-            const SectionTitle('Tags'),
-            TagsField(tags: _tags, onChanged: (t) => _touch(() => _tags = t)),
-            const SectionTitle('Lembretes'),
-            RemindersEditor(
-              reminders: _reminders,
-              relativeTo: 'antes do início',
-              onChanged: (r) => _touch(() {
-                _reminders = r;
-                _remindersTouched = true;
-              }),
-            ),
-            if (_isNew && !_remindersTouched && _reminders.isEmpty)
-              Consumer(
-                builder: (context, ref, _) {
-                  final m = ref.watch(configProvider).value?.defaultEventReminder ?? 15;
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      'Padrão: lembrete $m min antes.',
-                      style: TextStyle(fontSize: 12, color: c.textSecondary),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FieldButton(
+                        label: 'Data',
+                        icon: Icons.event_outlined,
+                        value: dayMonthYear(_end),
+                        onTap: _pickEndDate,
+                      ),
                     ),
-                  );
-                },
-              ),
+                    if (!_allDay) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FieldButton(label: 'Hora', icon: Icons.schedule, value: hm(_end), onTap: _pickEndTime),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                RecurrenceField(rule: _rule, start: _start, onChanged: (r) => _touch(() => _rule = r)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _local,
+                  decoration: const InputDecoration(labelText: 'Local', prefixIcon: Icon(Icons.place_outlined)),
+                  onChanged: (_) => _touch(() {}),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _desc,
+                  minLines: 2,
+                  maxLines: 8,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Descrição', alignLabelWithHint: true),
+                  onChanged: (_) => _touch(() {}),
+                ),
+              ],
+            ),
+            FormSection(
+              title: 'Categoria',
+              children: [CategoryPicker(value: _categoryId, onChanged: (id) => _touch(() => _categoryId = id))],
+            ),
+            FormSection(
+              title: 'Tags',
+              children: [TagsField(tags: _tags, onChanged: (t) => _touch(() => _tags = t))],
+            ),
+            FormSection(
+              title: 'Lembretes',
+              children: [
+                RemindersEditor(
+                  reminders: _reminders,
+                  relativeTo: 'antes do início',
+                  onChanged: (r) => _touch(() {
+                    _reminders = r;
+                    _remindersTouched = true;
+                  }),
+                ),
+                if (_isNew && !_remindersTouched && _reminders.isEmpty)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final m = ref.watch(configProvider).value?.defaultEventReminder ?? 15;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          'Padrão: lembrete $m min antes.',
+                          style: TextStyle(fontSize: 12, color: c.textSecondary),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
           ],
         ),
         bottomNavigationBar: SafeArea(

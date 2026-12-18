@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../core/data_providers.dart';
 import '../../core/providers.dart';
+import '../../core/utils/icons.dart';
 import '../../domain/dates.dart';
 import '../../domain/models.dart';
+import '../../domain/priority.dart';
 import '../../domain/quick_add_parser.dart';
 import '../events/event_repository.dart';
 import '../tasks/task_repository.dart';
@@ -163,12 +165,59 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     TokenKind.event => Icons.event_available_outlined,
   };
 
+  /// Chip do que foi reconhecido: data/hora em verde suave, categoria com a
+  /// bolinha da cor, prioridade na cor dela (sempre com o texto).
+  Widget _tokenChip(BuildContext context, RecognizedToken t, QuickAddResult r, Map<int, Category> cats) {
+    final c = context.colors;
+    final (Color bg, Color fg, Widget avatar) = switch (t.kind) {
+      TokenKind.date ||
+      TokenKind.time ||
+      TokenKind.duration ||
+      TokenKind.recurrence => (c.accentSoft, c.accent, Icon(_icon(t.kind), size: 15, color: c.accent)),
+      TokenKind.category => (
+        c.surfaceHigh,
+        c.text,
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: hexColor(cats[r.categoryId]?.color, c.textFaint), shape: BoxShape.circle),
+        ),
+      ),
+      TokenKind.priority => () {
+        final pc = context.priority(Priority.fromValue(r.priority ?? 4));
+        return (
+          Color.alphaBlend(pc.withValues(alpha: 0.16), c.surface),
+          pc,
+          Icon(Icons.flag_outlined, size: 15, color: pc) as Widget,
+        );
+      }(),
+      _ => (c.surfaceHigh, c.text, Icon(_icon(t.kind), size: 15, color: c.textSecondary)),
+    };
+    return InputChip(
+      key: Key('chip-${t.kind.name}'),
+      avatar: avatar,
+      label: Text(t.label),
+      labelStyle: TextStyle(fontFamily: bodyFont, fontSize: 13, fontWeight: FontWeight.w600, color: fg),
+      backgroundColor: bg,
+      color: WidgetStatePropertyAll(bg),
+      deleteIconColor: fg,
+      deleteIcon: const Icon(Icons.close_rounded, size: 16),
+      onDeleted: () => setState(() => _ignored.add(t.raw)),
+      deleteButtonTooltipMessage: 'Não reconhecer "${t.raw}"',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     ref.watch(categoriesProvider);
     final r = _parse();
     final kind = _effectiveKind(r);
+    final cats = ref.watch(categoryMapProvider);
+    final accentBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: c.accent, width: 1.5),
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -177,14 +226,21 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Adição rápida', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             TextField(
               key: const Key('quickAddField'),
               controller: _text,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.done,
-              decoration: InputDecoration(hintText: 'Mercado amanhã 18h #casa !2 @compras', errorText: _error),
+              style: TextStyle(fontSize: 16, color: c.text),
+              decoration: InputDecoration(
+                hintText: 'Mercado amanhã 18h #casa !2 @compras',
+                errorText: _error,
+                fillColor: c.surface,
+                enabledBorder: accentBorder,
+                focusedBorder: accentBorder,
+              ),
               onChanged: (_) => setState(() {
                 _error = null;
                 // Chips removidos que sumiram do texto deixam de valer.
@@ -205,17 +261,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        for (final t in r.tokens)
-                          InputChip(
-                            key: Key('chip-${t.kind.name}'),
-                            avatar: Icon(_icon(t.kind), size: 16),
-                            label: Text(t.label),
-                            onDeleted: () => setState(() => _ignored.add(t.raw)),
-                            deleteButtonTooltipMessage: 'Não reconhecer "${t.raw}"',
-                          ),
+                        for (final t in r.tokens) _tokenChip(context, t, r, cats),
                         for (final raw in _ignored)
                           ActionChip(
-                            avatar: const Icon(Icons.undo, size: 16),
+                            avatar: Icon(Icons.undo, size: 16, color: c.textSecondary),
                             label: Text('"$raw" no título'),
                             onPressed: () => setState(() => _ignored.remove(raw)),
                           ),
@@ -242,9 +291,16 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             const SizedBox(height: 12),
             SegmentedButton<QuickAddKind>(
               showSelectedIcon: false,
+              // Dentro da folha (que já é `surface`), o trilho usa o fundo.
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (s) => s.contains(WidgetState.selected) ? c.surfaceHighest : c.background,
+                ),
+                side: WidgetStatePropertyAll(BorderSide(color: c.background, width: 3)),
+              ),
               segments: const [
-                ButtonSegment(value: QuickAddKind.task, icon: Icon(Icons.check_circle_outline), label: Text('Tarefa')),
-                ButtonSegment(value: QuickAddKind.event, icon: Icon(Icons.event_outlined), label: Text('Evento')),
+                ButtonSegment(value: QuickAddKind.task, label: Text('Tarefa')),
+                ButtonSegment(value: QuickAddKind.event, label: Text('Evento')),
               ],
               selected: {kind},
               onSelectionChanged: (s) => setState(() {

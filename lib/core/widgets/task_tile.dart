@@ -126,17 +126,7 @@ class _TaskTileState extends ConsumerState<TaskTile> {
                     height: 44,
                     child: Align(
                       alignment: const Alignment(-0.6, 0),
-                      child: AnimatedContainer(
-                        duration: shortAnimation,
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(7),
-                          color: done ? c.accent : Colors.transparent,
-                          border: Border.all(color: done ? c.accent : checkColor, width: 2),
-                        ),
-                        child: done ? Icon(Icons.check_rounded, size: 16, color: c.onAccent) : null,
-                      ),
+                      child: RoundCheck(checked: done, borderColor: checkColor),
                     ),
                   ),
                 ),
