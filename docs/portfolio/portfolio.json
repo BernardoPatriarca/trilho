@@ -1,0 +1,40 @@
+{
+  "name": "Trilho",
+  "pitch": "Android app that keeps calendar events and tasks in one place, fully offline.",
+  "stack": ["Flutter", "Dart", "Riverpod", "go_router", "SQLite", "GitHub Actions"],
+  "cover": "cover-1200x750.webp",
+  "images": [
+    {
+      "src": "01-today-1080.webp",
+      "srcset": "01-today-800.webp 800w, 01-today-1080.webp 1080w",
+      "alt": "Today screen in dark theme: progress ring with 2 of 10 tasks done, four events with times, and two overdue tasks",
+      "caption": "Today: events, tasks and overdue items on one screen"
+    },
+    {
+      "src": "02-agenda-month-1080.webp",
+      "srcset": "02-agenda-month-800.webp 800w, 02-agenda-month-1080.webp 1080w",
+      "alt": "December month grid with colored dots per category under each day, and the selected day's events below",
+      "caption": "Month view with the selected day's agenda"
+    },
+    {
+      "src": "04-tasks-1080.webp",
+      "srcset": "04-tasks-800.webp 800w, 04-tasks-1080.webp 1080w",
+      "alt": "Task list with filter chips and groups for overdue and today, each task with priority color, category and checklist count",
+      "caption": "Tasks grouped by due date"
+    },
+    {
+      "src": "06-quick-add-1080.webp",
+      "srcset": "06-quick-add-800.webp 800w, 06-quick-add-1080.webp 1080w",
+      "alt": "Quick add sheet turning 'Buscar exames segunda 9h @saude !2' into chips for Monday, 09:00, Saúde category and high priority",
+      "caption": "Quick add parses date, time, category and priority"
+    },
+    {
+      "src": "07-stats-1080.webp",
+      "srcset": "07-stats-800.webp 800w, 07-stats-1080.webp 1080w",
+      "alt": "Stats screen with 16 tasks completed in 7 days, a bar per day, 100% on time and a 4-day streak",
+      "caption": "Stats for the last 7 days"
+    }
+  ],
+  "repoUrl": "https://github.com/BernardoPatriarca/trilho",
+  "status": "personal project, not deployed; APKs on GitHub Releases"
+}
