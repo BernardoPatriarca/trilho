@@ -1,5 +1,6 @@
-// Item de tarefa das listas: caixa para concluir (risco animado no texto +
-// vibração leve), prioridade com rótulo, categoria, prazo e checklist.
+// Item de tarefa das listas: caixa para concluir na cor da prioridade (risco
+// animado no texto + vibração leve), prazo, categoria e checklist. Fica sem
+// fundo próprio: as telas agrupam os itens em cartões ([TileGroup]).
 // Arrastar para a direita conclui; para a esquerda, adia (com desfazer).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -93,16 +94,18 @@ class _TaskTileState extends ConsumerState<TaskTile> {
       if (!widget.progress.isEmpty) 'checklist ${widget.progress.checked} de ${widget.progress.total}',
     ].join(', ');
 
+    final checkColor = t.priority < 4 ? context.priority(priority) : c.borderStrong;
+    final metaStyle = TextStyle(fontSize: 12.5, color: c.textSecondary, fontFeatures: tabular);
+    final overdueLabel = due.startsWith('Ontem') ? due : 'Atrasada · $due';
+
     final tile = Material(
-      color: c.surface,
-      borderRadius: BorderRadius.circular(16),
+      type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: () => context.push('/tarefa/${t.id}'),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+          padding: const EdgeInsets.fromLTRB(0, 4, 4, 4),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(
                 button: true,
@@ -112,21 +115,22 @@ class _TaskTileState extends ConsumerState<TaskTile> {
                 child: InkResponse(
                   key: Key('check-${t.id}'),
                   onTap: _toggle,
-                  radius: 24,
+                  radius: 22,
                   child: SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Center(
+                    width: 40,
+                    height: 44,
+                    child: Align(
+                      alignment: const Alignment(-0.6, 0),
                       child: AnimatedContainer(
                         duration: shortAnimation,
-                        width: 24,
-                        height: 24,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                          borderRadius: BorderRadius.circular(7),
                           color: done ? c.accent : Colors.transparent,
-                          border: Border.all(color: done ? c.accent : context.priority(priority), width: 2),
+                          border: Border.all(color: done ? c.accent : checkColor, width: 2),
                         ),
-                        child: done ? Icon(Icons.check, size: 16, color: c.onAccent) : null,
+                        child: done ? Icon(Icons.check_rounded, size: 16, color: c.onAccent) : null,
                       ),
                     ),
                   ),
@@ -136,77 +140,72 @@ class _TaskTileState extends ConsumerState<TaskTile> {
                 child: Semantics(
                   label: semantics,
                   excludeSemantics: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _StrikeText(
-                        text: t.title,
-                        struck: done,
-                        highlight: widget.highlight,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: done ? c.textSecondary : c.text,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _StrikeText(
+                          text: t.title,
+                          struck: done,
+                          highlight: widget.highlight,
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.3,
+                            color: done ? c.textFaint : c.text,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (t.priority < 4) PriorityBadge(priority, compact: true),
-                          if (due.isNotEmpty)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  overdue ? Icons.warning_amber_rounded : Icons.event_outlined,
-                                  size: 14,
-                                  color: overdue ? c.error : c.textSecondary,
-                                ),
-                                const SizedBox(width: 3),
-                                Flexible(
-                                  child: Text(
-                                    overdue ? 'Atrasada · $due' : due,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: overdue ? c.error : c.textSecondary,
-                                      fontFeatures: tabular,
-                                    ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (due.isNotEmpty)
+                              Text(
+                                overdue ? overdueLabel : due,
+                                style: overdue
+                                    ? metaStyle.copyWith(color: c.error, fontWeight: FontWeight.w600)
+                                    : metaStyle,
+                              ),
+                            if (category != null) CategoryBadge(category, dense: true),
+                            if (!widget.progress.isEmpty)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.checklist_rounded, size: 14, color: c.textSecondary),
+                                  const SizedBox(width: 3),
+                                  Text(widget.progress.label, style: metaStyle),
+                                ],
+                              ),
+                            if (t.estimateMin != null)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.timelapse, size: 14, color: c.textSecondary),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    durationLabel(t.estimateMin!),
+                                    semanticsLabel: 'duração ${durationLabel(t.estimateMin!)}',
+                                    style: metaStyle,
                                   ),
-                                ),
-                              ],
-                            ),
-                          if (t.estimateMin != null)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.timelapse, size: 14, color: c.textSecondary),
-                                const SizedBox(width: 3),
-                                Text(
-                                  durationLabel(t.estimateMin!),
-                                  semanticsLabel: 'duração ${durationLabel(t.estimateMin!)}',
-                                  style: TextStyle(fontSize: 12, color: c.textSecondary, fontFeatures: tabular),
-                                ),
-                              ],
-                            ),
-                          if (t.isRecurring)
-                            Icon(Icons.repeat, size: 14, color: c.textSecondary, semanticLabel: 'recorrente'),
-                          if (t.pinnedToday)
-                            Icon(
-                              Icons.push_pin_outlined,
-                              size: 14,
-                              color: c.textSecondary,
-                              semanticLabel: 'fixada em hoje',
-                            ),
-                          if (category != null) CategoryBadge(category, dense: true),
-                        ],
-                      ),
-                      if (!widget.progress.isEmpty) ...[const SizedBox(height: 6), ChecklistBar(widget.progress)],
-                    ],
+                                ],
+                              ),
+                            if (t.isRecurring)
+                              Icon(Icons.repeat_rounded, size: 14, color: c.textSecondary, semanticLabel: 'recorrente'),
+                            if (t.pinnedToday)
+                              Icon(
+                                Icons.push_pin_outlined,
+                                size: 14,
+                                color: c.textSecondary,
+                                semanticLabel: 'fixada em hoje',
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -220,7 +219,7 @@ class _TaskTileState extends ConsumerState<TaskTile> {
     if (!widget.swipeActions || t.isDone || !t.isPending) return tile;
     return Dismissible(
       key: ValueKey('swipe-${t.id}'),
-      background: _SwipeBg(icon: Icons.check, label: 'Concluir', color: c.success, alignStart: true),
+      background: _SwipeBg(icon: Icons.check_rounded, label: 'Concluir', color: c.accent, alignStart: true),
       secondaryBackground: _SwipeBg(icon: Icons.schedule, label: 'Adiar', color: c.warning, alignStart: false),
       confirmDismiss: (dir) async {
         if (dir == DismissDirection.startToEnd) {
@@ -246,7 +245,7 @@ class _SwipeBg extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(16)),
+      color: Color.alphaBlend(color.withValues(alpha: 0.22), context.colors.surface),
       padding: const EdgeInsets.symmetric(horizontal: 20),
       alignment: alignStart ? Alignment.centerLeft : Alignment.centerRight,
       child: Row(
