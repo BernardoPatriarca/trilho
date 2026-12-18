@@ -351,10 +351,10 @@ ThemeData buildTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: c.accent,
       foregroundColor: c.onAccent,
-      elevation: 1,
-      focusElevation: 1,
-      hoverElevation: 2,
-      highlightElevation: 2,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
       shape: rounded(18),
     ),
     filledButtonTheme: FilledButtonThemeData(

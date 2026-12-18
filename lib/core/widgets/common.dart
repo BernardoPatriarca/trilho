@@ -559,3 +559,10 @@ class TileGroup extends StatelessWidget {
     );
   }
 }
+
+/// Botão de texto compacto dos cabeçalhos de cartão ("Ver dia", "Mostrar").
+final ButtonStyle compactTextButton = TextButton.styleFrom(
+  minimumSize: const Size(48, 40),
+  padding: const EdgeInsets.symmetric(horizontal: 8),
+  textStyle: const TextStyle(fontFamily: bodyFont, fontSize: 13, fontWeight: FontWeight.w600),
+);

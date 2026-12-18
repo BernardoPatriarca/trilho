@@ -43,6 +43,7 @@ class TaskTile extends ConsumerStatefulWidget {
     this.highlight,
     this.showDue = true,
     this.dragHandle,
+    this.todayContext = false,
   });
 
   final Task task;
@@ -51,6 +52,9 @@ class TaskTile extends ConsumerStatefulWidget {
   final String? highlight;
   final bool showDue;
   final Widget? dragHandle;
+
+  /// Na tela Hoje: prazo de hoje mostra só a hora ("18:00").
+  final bool todayContext;
 
   @override
   ConsumerState<TaskTile> createState() => _TaskTileState();
@@ -82,7 +86,8 @@ class _TaskTileState extends ConsumerState<TaskTile> {
     final done = t.isDone || _completing;
     final overdue = isOverdue(t, now);
     final priority = Priority.fromValue(t.priority);
-    final due = widget.showDue ? dueLabel(t, now) : '';
+    var due = widget.showDue ? dueLabel(t, now) : '';
+    if (widget.todayContext && due.startsWith('Hoje')) due = due.substring(4).trim();
 
     final semantics = [
       t.title,
