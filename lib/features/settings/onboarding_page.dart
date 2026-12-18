@@ -139,7 +139,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           children: [
             for (final cat in cats)
               FilterChip(
-                avatar: Icon(categoryIcon(cat.icon), size: 18, color: cat.active ? c.onAccent : hexColor(cat.color)),
+                avatar: Icon(categoryIcon(cat.icon), size: 18, color: hexColor(cat.color)),
                 label: Text(cat.name),
                 selected: cat.active,
                 onSelected: (v) async {

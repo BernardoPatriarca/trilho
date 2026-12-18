@@ -228,5 +228,24 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Mais').last);
     await shot('10-mais');
+    for (final (name, route) in const [
+      ('11-categorias', '/mais/categorias'),
+      ('12-modelos', '/mais/modelos'),
+      ('13-notificacoes', '/mais/notificacoes'),
+      ('14-resumo', '/mais/resumo'),
+      ('15-preferencias', '/mais/preferencias'),
+      ('16-pin', '/mais/pin'),
+      ('17-backup', '/mais/backup'),
+      ('18-sobre', '/mais/sobre'),
+      ('19-onboarding', '/mais/onboarding'),
+      ('20-nova-tarefa', '/tarefa/nova'),
+      ('21-novo-evento', '/evento/novo'),
+      ('22-tags', '/mais/tags'),
+    ]) {
+      router.push(route);
+      await shot(name);
+      router.pop();
+      await settle(tester);
+    }
   });
 }

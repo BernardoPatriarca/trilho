@@ -10,6 +10,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../app/trilho_colors.dart';
+
 import '../../domain/notification_plan.dart';
 import 'background_actions.dart';
 import 'notification_scheduler.dart';
@@ -118,7 +120,8 @@ class LocalNotificationGateway implements NotificationGateway {
       silent: summary,
       category: summary ? AndroidNotificationCategory.event : AndroidNotificationCategory.reminder,
       styleInformation: BigTextStyleInformation(n.body, contentTitle: n.title),
-      color: const Color(0xFF8FA8FF),
+      // Verde escuro da marca: legível na gaveta clara e na escura.
+      color: PaletaTrilho.claro.accent,
       icon: '@drawable/ic_notificacao',
       actions: n.isTaskReminder
           ? const [
