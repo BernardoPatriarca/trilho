@@ -4,6 +4,12 @@ Android app that keeps calendar events and tasks in one place, fully offline.
 
 <img src="docs/screenshots/01-today.png" alt="Today screen with progress, agenda and tasks" width="320">
 
+## Download
+
+[Download the APK](https://github.com/BernardoPatriarca/trilho/releases/latest/download/app-arm64-v8a-release.apk) (Android 8.0+, arm64, about 21 MB). Other builds, including a universal APK, are on the [releases page](https://github.com/BernardoPatriarca/trilho/releases/latest).
+
+It is not on the Play Store: on the first install Android asks you to allow installs from your browser. The APK is signed with a test key.
+
 ## Features
 
 - See today's events, tasks and overdue items on one screen
