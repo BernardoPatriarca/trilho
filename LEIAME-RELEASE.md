@@ -110,7 +110,7 @@ O `-r` reinstala mantendo os dados (mesma chave).
 
 ## 4. Nova versão
 
-Suba a versão no `pubspec.yaml` a cada APK novo (`1.0.0+1` → `1.0.1+2` → `1.1.0+3`): o
+Suba a versão no `pubspec.yaml` a cada APK novo (`1.0.0+1` → `1.0.1+2` → `1.1.0+3` → `1.1.1+4`): o
 número depois do `+` (versionCode) precisa sempre aumentar para o Android
 aceitar a atualização.
 

@@ -332,25 +332,17 @@ class _DayColumn extends StatelessWidget {
                   child: Container(height: 1, color: c.border),
                 ),
               Positioned(top: 0, bottom: 0, left: 0, child: Container(width: 1, color: c.border)),
-              // Tarefas com duração: faixa do período (ex.: 20h–21h) por baixo.
+              // Tarefas com duração: bloco do período (ex.: 20h–21h), com o título.
               for (final t in tasks.where((t) => t.estimateMin != null))
                 Positioned(
                   top: t.dueMinutes! * hourHeight / 60,
                   height: (t.estimateMin! * hourHeight / 60).clamp(
-                    12.0,
+                    22.0,
                     hourHeight * 24 - t.dueMinutes! * hourHeight / 60,
                   ),
                   left: 1,
-                  right: 1,
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: c.accentSoft,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: c.accent.withValues(alpha: 0.5)),
-                      ),
-                    ),
-                  ),
+                  width: w - 2,
+                  child: _TaskBlock(t, compact: compact),
                 ),
               for (final p in placed)
                 Positioned(
@@ -366,19 +358,20 @@ class _DayColumn extends StatelessWidget {
                     compact: compact,
                   ),
                 ),
-              for (final t in tasks)
+              // Tarefas sem duração: etiqueta no horário do prazo.
+              for (final t in tasks.where((t) => t.estimateMin == null))
                 Positioned(
                   top: t.dueMinutes! * hourHeight / 60 - 10,
                   right: 2,
                   child: Semantics(
                     button: true,
-                    label: 'Tarefa ${t.title} às ${minutesToHm(t.dueMinutes!)}',
+                    label: _taskLabel(t),
                     excludeSemantics: true,
                     child: GestureDetector(
                       onTap: () => context.push('/tarefa/${t.id}'),
                       child: Container(
                         constraints: BoxConstraints(maxWidth: compact ? w - 4 : 220),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: EdgeInsets.symmetric(horizontal: compact ? 3 : 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: c.surfaceHigh,
                           borderRadius: BorderRadius.circular(8),
@@ -387,22 +380,20 @@ class _DayColumn extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              t.isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-                              size: 12,
-                              color: c.accent,
-                            ),
-                            if (!compact) ...[
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  t.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: c.text),
+                            _TaskIcon(t),
+                            SizedBox(width: compact ? 2 : 4),
+                            Flexible(
+                              child: Text(
+                                t.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 10 : 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: c.text,
                                 ),
                               ),
-                            ],
+                            ),
                           ],
                         ),
                       ),
@@ -432,6 +423,87 @@ class _DayColumn extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+String _taskLabel(Task t) => 'Tarefa ${t.title} às ${minutesToHm(t.dueMinutes!)}';
+
+class _TaskIcon extends StatelessWidget {
+  const _TaskIcon(this.t);
+  final Task t;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(t.isDone ? Icons.check_circle : Icons.radio_button_unchecked, size: 12, color: context.colors.accent);
+}
+
+/// Tarefa com duração: ocupa o período como um evento, mas com fundo verde
+/// claro e o ícone de tarefa antes do título.
+class _TaskBlock extends StatelessWidget {
+  const _TaskBlock(this.t, {required this.compact});
+  final Task t;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final start = t.dueMinutes!;
+    final end = start + t.estimateMin!;
+    return Semantics(
+      button: true,
+      label: _taskLabel(t),
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => context.push('/tarefa/${t.id}'),
+        child: Container(
+          margin: const EdgeInsets.only(left: 2, right: 2, bottom: 1),
+          padding: EdgeInsets.fromLTRB(compact ? 4 : 8, 4, 4, 2),
+          decoration: BoxDecoration(
+            color: c.accentSoft,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: c.accent.withValues(alpha: 0.5)),
+          ),
+          // Bloco curto: o texto é cortado (sem rolar) em vez de estourar.
+          child: SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!compact) ...[
+                      Padding(padding: const EdgeInsets.only(top: 2), child: _TaskIcon(t)),
+                      const SizedBox(width: 4),
+                    ],
+                    Expanded(
+                      child: Text(
+                        t.title,
+                        maxLines: compact ? 3 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: compact ? 10.5 : 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: c.text,
+                          decoration: t.isDone ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (!compact)
+                  Text(
+                    '${minutesToHm(start)} – ${minutesToHm(end % (24 * 60))} · Tarefa',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: c.textSecondary, fontFeatures: tabular),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

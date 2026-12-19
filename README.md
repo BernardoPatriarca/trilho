@@ -52,4 +52,3 @@ Demo data: `docs/demo-seed/` (no login; data lives on the device). Screenshots a
 ## Notes
 
 Release signing, the icon pipeline and implementation decisions are in `LEIAME-RELEASE.md` and `docs/README.old.md` (Portuguese).
-In the week view, task blocks are too narrow to show their titles.
