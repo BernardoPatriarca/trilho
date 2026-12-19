@@ -74,12 +74,27 @@ class FieldButton extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(label, style: TextStyle(fontSize: 12, color: c.textSecondary)),
-                      Text(value, style: const TextStyle(fontSize: 15, fontFeatures: tabular)),
+                      // Uma linha só: em campo estreito o texto encolhe em vez de quebrar.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          value,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: const TextStyle(fontSize: 15, fontFeatures: tabular),
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 if (onClear != null)
-                  IconButton(tooltip: 'Limpar $label', icon: const Icon(Icons.close, size: 18), onPressed: onClear),
+                  IconButton(
+                    tooltip: 'Limpar $label',
+                    icon: const Icon(Icons.close, size: 18),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClear,
+                  ),
               ],
             ),
           ),

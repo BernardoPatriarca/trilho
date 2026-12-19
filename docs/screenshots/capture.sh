@@ -11,7 +11,7 @@ set -euo pipefail
 
 ADB="${ADB:-$HOME/Android/Sdk/platform-tools/adb}"
 PKG=com.bernardopatriarca.trilho
-OUT=docs/screenshots
+OUT="${OUT:-docs/screenshots}"
 TMP=build/demo
 
 if [ "$($ADB shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r')" != "1" ]; then
@@ -27,7 +27,7 @@ flutter build apk --debug --target-platform android-x64
 # Fixed date and time, so "today" in the seed and on screen match.
 "$ADB" root >/dev/null && sleep 2 && "$ADB" wait-for-device
 "$ADB" shell settings put global auto_time 0
-"$ADB" shell date 121810302026.00 >/dev/null
+"$ADB" shell date "$(date +%m%d1030%Y.00)" >/dev/null
 
 # Clean status bar.
 demo() { "$ADB" shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }

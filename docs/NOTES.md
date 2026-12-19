@@ -34,8 +34,8 @@ Paths found (no secret is copied here):
 
 ## Known issues seen on screen
 
-- Week view: timed task blocks show only the check icon, without the title.
-- Task form: the date field wraps the year ("18/12/2 026") at 1080 px wide.
+- Fixed after the first capture: week view task blocks had no title, and the task form wrapped the
+  date ("18/12/2 026"). The day view screenshot (`03-agenda-day.png`) still shows the old task band.
 
 ## Portfolio export
 
